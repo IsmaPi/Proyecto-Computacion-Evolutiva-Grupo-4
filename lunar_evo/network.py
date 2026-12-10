@@ -15,10 +15,12 @@ N_ACTIONS = 4
 
 
 def layer_sizes(hidden):
+    """Devuelve el tamaño de entrada, las capas ocultas y la salida."""
     return [OBS_DIM, *[n for n, _ in hidden], N_ACTIONS]
 
 
 def n_params(hidden):
+    """Número de pesos y sesgos de la red."""
     sizes = layer_sizes(hidden)
     return sum(n_in * n_out + n_out for n_in, n_out in zip(sizes[:-1], sizes[1:]))
 
