@@ -9,12 +9,18 @@ score del mejor arquitectura (``best_fitness``; cada punto de ``evaluations`` es
 arquitectura entrenada), y la tabla añade su retorno en las partidas de selección.
 """
 
+import json
 from collections import Counter
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 
-from lunar_evo.evaluation import episode_returns, robustness_scenarios
+from lunar_evo.evaluation import (
+    episode_results,
+    episode_returns,
+    robustness_scenarios,
+)
 
 COLORS = ["#2a6fb0", "#d9822b", "#3a9e5f", "#b03a6f", "#6f5bb0", "#8a8a8a"]
 
@@ -232,3 +238,84 @@ def robustness(run, wind=False):
     hidden = run.get("best_hidden", run["config"]["hidden"])
     cfg = {**run["config"], "hidden": hidden, "enable_wind": wind}
     return np.array(episode_returns(run["best_weights"], cfg, robustness_scenarios()))
+
+
+def _final_policy(source):
+    """Extrae pesos y arquitectura de un resultado JSON/dict o de un modelo NPZ."""
+    if isinstance(source, (str, Path)):
+        path = Path(source)
+        if path.suffix == ".npz":
+            with np.load(path, allow_pickle=False) as archive:
+                missing = {"weights", "hidden"}.difference(archive.files)
+                if missing:
+                    raise ValueError(
+                        f"Faltan campos en el modelo {path}: {sorted(missing)}"
+                    )
+                weights = archive["weights"].astype(np.float64, copy=True)
+                hidden = json.loads(str(archive["hidden"].item()))
+            return weights, hidden
+        if path.suffix == ".json":
+            source = json.loads(path.read_text(encoding="utf-8"))
+        else:
+            raise ValueError(f"Formato de modelo no soportado: {path.suffix}")
+
+    if not isinstance(source, dict):
+        raise TypeError("Cada modelo debe ser un resultado JSON/dict o un archivo NPZ.")
+
+    config = source.get("config", {})
+    weights = source.get("best_weights", source.get("weights"))
+    hidden = source.get(
+        "best_hidden",
+        source.get("hidden", config.get("hidden")),
+    )
+    if weights is None or hidden is None:
+        raise ValueError("El modelo debe incluir pesos y arquitectura.")
+    return np.asarray(weights, dtype=np.float64), hidden
+
+
+def final_evaluation(models, wind=False):
+    """Compara políticas en las semillas de test reservadas en configs/.
+
+    ``models`` es un diccionario ``{nombre: resultado_json_o_dict_o_npz}``.
+    Todas las políticas usan LunarLander-v3, 1000 pasos y las mismas semillas.
+    No emplea el test para seleccionar modelos.
+    """
+    if not models:
+        raise ValueError("Debe proporcionarse al menos un modelo.")
+
+    seeds = robustness_scenarios()
+    rows = []
+    for name, source in models.items():
+        weights, hidden = _final_policy(source)
+        cfg = {
+            "hidden": hidden,
+            "enable_wind": wind,
+            "max_episode_steps": 1000,
+        }
+        outcomes = episode_results(weights, cfg, seeds)
+        returns = np.asarray([ret for ret, _ in outcomes], dtype=float)
+        steps = np.asarray([count for _, count in outcomes], dtype=float)
+        if not np.isfinite(returns).all() or not np.isfinite(steps).all():
+            raise ValueError(f"El modelo {name!r} produjo resultados no finitos.")
+        rows.append({
+            "model": name,
+            "episodes": len(seeds),
+            "mean_return": float(returns.mean()),
+            "std_return": float(returns.std()),
+            "median_return": float(np.median(returns)),
+            "min_return": float(returns.min()),
+            "max_return": float(returns.max()),
+            "fraction_return_at_least_200": float(np.mean(returns >= 200)),
+            "mean_steps": float(steps.mean()),
+            "returns": returns.tolist(),
+        })
+
+    return {
+        "environment": {
+            "id": "LunarLander-v3",
+            "enable_wind": wind,
+            "max_episode_steps": 1000,
+        },
+        "seeds": seeds,
+        "results": rows,
+    }
