@@ -42,6 +42,7 @@ class Evaluator:
         self.best_weights = None
         self.best_returns = None
         self.best_found_at_episode = None
+        self.top_candidates = []
 
         # Historial.
         self.evaluations = []
@@ -122,6 +123,8 @@ class Evaluator:
                 "Retornos de evaluacion no finitos."
             )
 
+        self._record_candidate(weights, fitness)
+
         # Conserva el formato de los scripts de análisis.
         self.evaluations.append([
             self.episodes,
@@ -164,6 +167,25 @@ class Evaluator:
             ])
 
         return fitness
+
+    def _record_candidate(self, weights, fitness):
+        """Mantiene los cinco mejores vectores evaluados, sin duplicados."""
+        for candidate in self.top_candidates:
+            if np.array_equal(candidate["weights"], weights):
+                if fitness > candidate["fitness"]:
+                    candidate["fitness"] = fitness
+                break
+        else:
+            self.top_candidates.append({
+                "fitness": fitness,
+                "weights": np.array(weights, dtype=np.float64, copy=True),
+            })
+
+        self.top_candidates.sort(
+            key=lambda candidate: candidate["fitness"],
+            reverse=True,
+        )
+        del self.top_candidates[5:]
 
     # ========================================================
     # Estadísticas
@@ -244,6 +266,13 @@ class Evaluator:
             ),
 
             "best_returns": self.best_returns,
+            "top_candidates": [
+                {
+                    "fitness": candidate["fitness"],
+                    "weights": candidate["weights"].tolist(),
+                }
+                for candidate in self.top_candidates
+            ],
 
             # Terminación.
             "stop_reason": self.stop_reason,

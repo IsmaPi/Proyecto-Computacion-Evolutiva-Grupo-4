@@ -1,0 +1,7 @@
+# Entorno virtual local
+/lunar_env/
+
+# Python
+__pycache__/
+*.py[cod]
+
