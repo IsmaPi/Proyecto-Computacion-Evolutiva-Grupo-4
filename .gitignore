@@ -1,0 +1,19 @@
+# Entorno
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Resultados (no versionar pesos ni logs grandes)
+results/
+*.npz
+*.mp4
+*.gif
+
+# Herramientas locales de asistentes
+CLAUDE.md
+CLAUDE.local.md
+.claude/
