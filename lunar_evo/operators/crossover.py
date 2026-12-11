@@ -63,8 +63,10 @@ def morphological_crossover(parents, rng, _cfg):
     hi = G.max(axis=0)
     diversity = hi - lo
 
-    # Ajuste del intervalo de cruce.
+    # Ajuste del intervalo de cruce. mmx_explore escala solo la parte
+    # negativa de phi (la que amplía el intervalo): < 1 explora menos.
     adjustment = _phi(diversity)
+    adjustment = np.where(adjustment < 0, _cfg["mmx_explore"] * adjustment, adjustment)
 
     low = lo + adjustment
     high = hi - adjustment

@@ -45,7 +45,8 @@ DEFAULTS = {
     "tournament_k": 3,
     "elitism": 2,
     "crossover": "morphological",  # morphological (MMX) | blx | uniform | arithmetic | none
-    "mmx_parents": 5,  # progenitores del cruce morfológico (impar)
+    "mmx_parents": 3,  # progenitores del cruce morfológico (impar)
+    "mmx_explore": 1.0,  # escala de la ampliación del intervalo del MMX (1 = phi original)
     "p_crossover": 0.8,
     "blx_alpha": 0.5,
     "mutation_rate": 0.03,  # probabilidad de mutar cada gen
@@ -53,6 +54,7 @@ DEFAULTS = {
     "weight_clip": 5.0,
     "patience": 60,  # converge tras estas generaciones sin mejorar (0 = no parar)
     "min_delta": 1.0,  # mejora mínima del mejor fitness que cuenta como mejora
+    "fitness_resample": False,  # True: partidas de fitness nuevas en cada generación
     "save_evaluation_details": False,  # guardar retornos de cada evaluación (JSON grande)
     "save_improvement_weights": True,  # guardar los pesos de cada mejora del mejor
     # jerárquico: PGGG de arquitecturas + AG de pesos por arquitectura
@@ -66,6 +68,7 @@ DEFAULTS = {
     "arch_p_crossover": 0.9,  # cruce de Whigham
     "arch_p_mutation": 0.0,  # mutación GBM (por descendiente; 0 = sin mutación)
     "arch_ensure_mutation_change": False,  # GBM reintenta hasta cambiar la red
+    "arch_unique_children": False,  # descendientes = solo arquitecturas aún no entrenadas
     "arch_patience": 5,  # converge tras estas generaciones sin mejorar el mejor score
     "arch_min_delta": 0.0,  # mejora mínima del mejor score que cuenta como mejora
     "arch_max_generations": 50,
@@ -84,8 +87,12 @@ def make_config(**changes):
 def run_experiment(cfg, seed, out_dir):
     """Una ejecución independiente. Devuelve la ruta del JSON de resultados."""
     rng = np.random.default_rng(seed)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    # el jerárquico guarda su estado en cada generación y continúa desde él tras un corte
+    checkpoint = out_dir / f"{cfg['name']}_s{seed}.checkpoint.pkl"
     if cfg["method"] == "hierarchical":
-        outcome = run_hierarchical(cfg, rng)
+        outcome = run_hierarchical(cfg, rng, label=f"{cfg['name']} s{seed}", checkpoint=checkpoint)
     elif cfg["method"] == "ga":
         with Evaluator(cfg) as ev:
             run_ga(cfg, ev, rng)
@@ -104,10 +111,9 @@ def run_experiment(cfg, seed, out_dir):
         },
         **outcome,
     }
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{cfg['name']}_s{seed}.json"
     path.write_text(json.dumps(result))
+    checkpoint.unlink(missing_ok=True)
     print(
         f"[{cfg['name']} s{seed}] mejor {result['best_fitness']:.1f} | "
         f"{result['episodes_used']} episodios ({result['stop_reason']}) | "

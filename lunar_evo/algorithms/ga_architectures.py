@@ -16,7 +16,9 @@ Características:
     - Parada por convergencia, generaciones o presupuesto.
 """
 
+import pickle
 import time
+from pathlib import Path
 
 import numpy as np
 
@@ -124,12 +126,50 @@ def validate_config(cfg):
 
 
 def initialize_population(cfg, rng):
-    """Genera la población inicial mediante GBIM."""
+    """Genera la población inicial mediante GBIM.
+
+    Con arch_unique_children, sin arquitecturas repetidas.
+    """
+
+    if cfg["arch_unique_children"]:
+        return unique_trees(
+            lambda: [gbim(rng, cfg["max_depth"])],
+            cfg["arch_pop_size"],
+            seen=set(),
+        )
 
     return [
         gbim(rng, cfg["max_depth"])
         for _ in range(cfg["arch_pop_size"])
     ]
+
+
+def unique_trees(make, n, seen, max_calls=1000):
+    """Reúne n árboles con arquitecturas que no están en seen.
+
+    make() devuelve una lista de árboles nuevos (descendientes
+    o árboles GBIM). Si tras max_calls llamadas no hay
+    suficientes, se aceptan repetidos para no bloquearse.
+    """
+
+    trees = []
+    calls = 0
+
+    while len(trees) < n:
+
+        calls += 1
+
+        for tree in make():
+
+            key = architecture_key(tree)
+
+            if len(trees) < n and (
+                key not in seen or calls > max_calls
+            ):
+                seen.add(key)
+                trees.append(tree)
+
+    return trees
 
 
 # ============================================================
@@ -186,8 +226,23 @@ def offspring(population, scores, cfg, rng):
     ]
 
 
-def breed(population, scores, n, cfg, rng):
-    """Genera n descendientes mediante PGGG o búsqueda aleatoria."""
+def breed(population, scores, n, cfg, rng, seen=()):
+    """Genera n descendientes mediante PGGG o búsqueda aleatoria.
+
+    Con arch_unique_children, los descendientes son arquitecturas
+    que no están en seen (las ya entrenadas) ni repetidas entre sí.
+    """
+
+    if cfg["arch_unique_children"]:
+
+        if cfg["arch_search"] == "random":
+            def make():
+                return [gbim(rng, cfg["max_depth"])]
+        else:
+            def make():
+                return offspring(population, np.asarray(scores), cfg, rng)
+
+        return unique_trees(make, n, seen=set(seen))
 
     # Experimento de control: búsqueda aleatoria.
     if cfg["arch_search"] == "random":
@@ -258,6 +313,7 @@ def next_generation(
         n_children,
         cfg,
         rng,
+        seen=evaluator.cache,
     )
 
     # Evaluación de descendientes.
@@ -404,18 +460,67 @@ def build_result(
 
 
 # ============================================================
+# Guardado por generación (reanudar tras un corte)
+# ============================================================
+
+EVALUATOR_STATE = (
+    "episodes", "train_episodes", "selection_episodes",
+    "train_env_steps", "selection_env_steps",
+    "cache", "history", "best_entry",
+)
+
+
+def save_checkpoint(path, cfg, rng, evaluator, state):
+    """Guarda el estado al final de una generación (escritura atómica)."""
+    data = {
+        "cfg": cfg,
+        "rng": rng.bit_generator.state,
+        "evaluator": {k: getattr(evaluator, k) for k in EVALUATOR_STATE},
+        **state,
+    }
+    tmp = Path(f"{path}.tmp")
+    tmp.write_bytes(pickle.dumps(data))
+    tmp.replace(path)
+
+
+def load_checkpoint(path, cfg, rng, evaluator):
+    """Restaura el estado guardado; devuelve el resto del estado del bucle."""
+    data = pickle.loads(Path(path).read_bytes())
+    if data.pop("cfg") != cfg:
+        raise ValueError(f"El checkpoint {path} es de otra configuración.")
+    rng.bit_generator.state = data.pop("rng")
+    for k, v in data.pop("evaluator").items():
+        setattr(evaluator, k, v)
+    return data
+
+
+# ============================================================
 # Algoritmo jerárquico
 # ============================================================
 
 
-def run_hierarchical(cfg, rng):
-    """Ejecuta PGGG con optimización interna de pesos."""
+def log_generation(label, stats):
+    """Una línea por generación para seguir el progreso (no cambia los resultados)."""
+    if label is not None:
+        print(
+            f"[{label}] gen {stats['generation']} | "
+            f"arquitecturas entrenadas {stats['n_evaluated']} | "
+            f"mejor score {stats['best_so_far']:.1f} | "
+            f"episodios {stats['episodes']} | {stats['time_s'] / 60:.0f} min",
+            flush=True,
+        )
+
+
+def run_hierarchical(cfg, rng, label=None, checkpoint=None):
+    """Ejecuta PGGG con optimización interna de pesos.
+
+    Con label, escribe una línea de progreso por generación.
+    Con checkpoint (ruta), guarda el estado al final de cada generación
+    y, si el fichero ya existe, continúa desde ahí con el mismo resultado
+    que una ejecución sin cortes.
+    """
 
     validate_config(cfg)
-
-    start = time.perf_counter()
-
-    generations = []
 
     patience = cfg["arch_patience"]
     max_generations = cfg["arch_max_generations"]
@@ -425,41 +530,72 @@ def run_hierarchical(cfg, rng):
 
     with ArchitectureEvaluator(cfg, rng) as evaluator:
 
-        # ----------------------------------------------------
-        # Población inicial
-        # ----------------------------------------------------
+        if checkpoint is not None and Path(checkpoint).exists():
 
-        population = initialize_population(cfg, rng)
+            # ------------------------------------------------
+            # Reanudación
+            # ------------------------------------------------
 
-        scores = evaluator.evaluate(
-            population,
-            generation=0,
-        )
+            state = load_checkpoint(checkpoint, cfg, rng, evaluator)
+            population, scores = state["population"], state["scores"]
+            generations = state["generations"]
+            best, stale = state["best"], state["stale"]
+            start = time.perf_counter() - state["elapsed"]
+            if label is not None:
+                print(f"[{label}] reanudado tras la generación {generations[-1]['generation']}",
+                      flush=True)
 
-        if scores is None:
-            raise ValueError(
-                "El presupuesto no alcanza para evaluar "
-                "la población inicial."
-            )
+        else:
 
-        generations.append(
-            generation_stats(
+            # ------------------------------------------------
+            # Población inicial
+            # ------------------------------------------------
+
+            start = time.perf_counter()
+            generations = []
+
+            population = initialize_population(cfg, rng)
+
+            scores = evaluator.evaluate(
                 population,
-                scores,
-                evaluator,
                 generation=0,
-                elapsed=time.perf_counter() - start,
             )
-        )
 
-        best = max(scores)
-        stale = 0
+            if scores is None:
+                raise ValueError(
+                    "El presupuesto no alcanza para evaluar "
+                    "la población inicial."
+                )
+
+            generations.append(
+                generation_stats(
+                    population,
+                    scores,
+                    evaluator,
+                    generation=0,
+                    elapsed=time.perf_counter() - start,
+                )
+            )
+            log_generation(label, generations[-1])
+
+            best = max(scores)
+            stale = 0
+
+        def save():
+            if checkpoint is not None:
+                save_checkpoint(checkpoint, cfg, rng, evaluator, {
+                    "population": population, "scores": scores,
+                    "generations": generations, "best": best, "stale": stale,
+                    "elapsed": time.perf_counter() - start,
+                })
+
+        save()
 
         # ----------------------------------------------------
         # Bucle evolutivo
         # ----------------------------------------------------
 
-        for generation in range(1, max_generations + 1):
+        for generation in range(generations[-1]["generation"] + 1, max_generations + 1):
 
             # Criterio de convergencia.
             if patience and stale >= patience:
@@ -495,6 +631,7 @@ def run_hierarchical(cfg, rng):
                     elapsed=time.perf_counter() - start,
                 )
             )
+            log_generation(label, generations[-1])
 
             # Seguimiento de la convergencia.
             current_best = max(scores)
@@ -506,6 +643,8 @@ def run_hierarchical(cfg, rng):
 
             else:
                 stale += 1
+
+            save()
 
     # --------------------------------------------------------
     # Resultados

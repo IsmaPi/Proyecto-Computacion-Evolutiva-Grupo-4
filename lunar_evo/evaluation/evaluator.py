@@ -9,7 +9,7 @@ from lunar_evo.network import Policy
 
 from .environment import make_env, run_episode
 from .metrics import population_diversity
-from .scenarios import fitness_scenarios
+from .scenarios import PARTITION_SIZE, fitness_scenarios
 
 
 class Evaluator:
@@ -73,12 +73,31 @@ class Evaluator:
     # Presupuesto
     # ========================================================
 
-    def can_evaluate(self):
-        """Comprueba si queda presupuesto para otro individuo."""
+    def can_evaluate(self, n=1):
+        """Comprueba si queda presupuesto para evaluar ``n`` individuos más."""
         return (
             not self._closed
-            and self.episodes + len(self.scenarios) <= self.budget
+            and self.episodes + n * len(self.scenarios) <= self.budget
         )
+
+    # ========================================================
+    # Partidas nuevas en cada generación (fitness_resample)
+    # ========================================================
+
+    def resample_scenarios(self, rng):
+        """Cambia las partidas de fitness por ``n_scenarios`` sacadas al azar de las
+        5000 reservadas para fitness. El AG lo llama al empezar cada generación."""
+        pool = fitness_scenarios(PARTITION_SIZE)
+        idx = rng.choice(PARTITION_SIZE, size=self.cfg["n_scenarios"], replace=False)
+        self.scenarios = [pool[i] for i in idx]
+
+    def keep_best(self, weights, fitness):
+        """Fija el mejor individuo a mano. Con partidas que cambian, el máximo histórico
+        premia al que tuvo partidas fáciles; el AG guarda el mejor de la última
+        generación."""
+        self.best_fitness = float(fitness)
+        self.best_weights = np.array(weights, dtype=np.float64, copy=True)
+        self.best_found_at_episode = self.episodes
 
     # ========================================================
     # Evaluación

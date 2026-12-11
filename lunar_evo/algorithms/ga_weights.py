@@ -8,6 +8,9 @@ Características:
 - Cruces configurables.
 - Mutación gaussiana.
 - Parada por convergencia o presupuesto de evaluación.
+- Opcional (``fitness_resample``): partidas de fitness nuevas en cada generación, para
+  que los pesos no memoricen unas partidas fijas. La élite se vuelve a evaluar con las
+  partidas nuevas y el resultado es el mejor individuo de la última generación.
 """
 
 import numpy as np
@@ -81,7 +84,10 @@ def next_generation(population, fitness, cfg, ev, rng):
     )[:cfg["elitism"]]
 
     new_pop = [population[i] for i in elite]
-    new_fit = [fitness[i] for i in elite]
+    new_fit = [
+        ev.evaluate(population[i]) if cfg["fitness_resample"] else fitness[i]
+        for i in elite
+    ]
 
     # Generación de nuevos individuos.
     while len(new_pop) < pop_size and ev.can_evaluate():
@@ -122,7 +128,12 @@ def run_ga(cfg, ev, rng):
             "El elitismo debe estar entre 0 y pop_size - 1."
         )
 
+    resample = cfg["fitness_resample"]
+
     # Población inicial.
+    if resample:
+        ev.resample_scenarios(rng)
+
     population, fitness = initialize_population(
         cfg, ev, rng
     )
@@ -142,7 +153,13 @@ def run_ga(cfg, ev, rng):
         # Criterio de convergencia.
         if patience and stale >= patience:
             ev.stop_reason = "converged"
-            return
+            break
+
+        # Partidas nuevas: hace falta presupuesto para la élite y al menos un hijo.
+        if resample:
+            if not ev.can_evaluate(cfg["elitism"] + 1):
+                break
+            ev.resample_scenarios(rng)
 
         # Construcción de la siguiente generación.
         population, fitness = next_generation(
@@ -160,4 +177,6 @@ def run_ga(cfg, ev, rng):
         else:
             stale += 1
 
-    ev.stop_reason = "budget"
+    if resample:
+        best_i = int(np.argmax(fitness))
+        ev.keep_best(population[best_i], fitness[best_i])
