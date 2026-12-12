@@ -116,9 +116,8 @@ elegir configuraciones.
 
 ## Compartir resultados y pesos
 
-`results/` no se versiona (son cientos de MB). Hay dos niveles:
-
-**1. Las mejores redes, en git (`models/`).** La última celda del notebook copia ahí la mejor red
+`results/` no se versiona (son cientos de MB). Lo que se comparte son las mejores redes, en
+`models/`, que sí se versiona. La última celda del notebook copia ahí la mejor red
 de cada método (elegida por validación), el top 10 de cada semilla del PGGG y la tabla resumen:
 
 | Fichero | Qué es |
@@ -139,27 +138,6 @@ weights, hidden, meta = load_policy("models/pggg_light_best.npz")
 cfg = {**DEFAULTS, "hidden": hidden}
 episode_returns(weights, cfg, meta["validation_scenarios"])  # sus 50 partidas de validación
 ```
-
-**2. Los resultados completos, en un zip fuera de git** (Drive, Teams o un *release* de GitHub).
-Con ellos el notebook carga todas las ejecuciones en vez de repetirlas (`RERUN = False`).
-
-Quien tiene los resultados crea el zip desde la raíz del repo (sin los checkpoints `.pkl`):
-
-```powershell
-python -c "import zipfile, pathlib; z = zipfile.ZipFile('resultados.zip', 'w', zipfile.ZIP_DEFLATED); [z.write(f, f.as_posix()) for f in pathlib.Path('results').rglob('*') if f.is_file() and f.suffix != '.pkl']"
-```
-
-Quien lo recibe lo descomprime en la raíz del repo, de modo que quede `results/<experimento>/...`:
-
-```powershell
-Expand-Archive resultados.zip -DestinationPath .     # Windows
-```
-
-```bash
-unzip resultados.zip                                 # Linux / macOS
-```
-
-`*.zip` está en `.gitignore`, así que el zip no se sube al repositorio por error.
 
 ## Integrado de las ramas `Manual_lunar` y `work/align-current-main`
 
