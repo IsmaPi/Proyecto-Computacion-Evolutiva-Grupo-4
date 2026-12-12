@@ -34,6 +34,7 @@ DEFAULTS = {
     # entorno y escenarios
     "enable_wind": False,
     "max_episode_steps": 1000,
+    "reward_shaping": False,  # True: fitness con la recompensa modificada de Manual_lunar
     "n_scenarios": 5,  # fitness = retorno medio en estos escenarios fijos
     "n_selection_scenarios": 10,  # partidas no vistas con las que se puntúa una arquitectura
     # red fija (solo method "ga"): capas ocultas [neuronas, activación]
@@ -42,6 +43,7 @@ DEFAULTS = {
     "budget_episodes": 30_000,
     # AG de pesos
     "pop_size": 40,
+    "selection": "tournament",  # tournament | rank (por rangos, de Manual_lunar)
     "tournament_k": 3,
     "elitism": 2,
     "crossover": "morphological",  # morphological (MMX) | blx | uniform | arithmetic | none

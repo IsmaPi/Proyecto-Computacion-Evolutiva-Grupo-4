@@ -5,6 +5,7 @@ from .environment import (
     episode_returns,
     make_env,
     run_episode,
+    run_episode_details,
 )
 from .evaluator import Evaluator
 from .metrics import population_diversity
@@ -18,6 +19,7 @@ __all__ = [
     "Evaluator",
     "make_env",
     "run_episode",
+    "run_episode_details",
     "episode_results",
     "episode_returns",
     "fitness_scenarios",

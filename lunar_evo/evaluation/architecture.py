@@ -44,12 +44,13 @@ def evaluate_architecture(hidden, cfg, seed):
                 "El AG interno no ha evaluado ningun individuo."
             )
 
-        # Evaluación en escenarios desconocidos para el AG.
+        # Evaluación en escenarios desconocidos para el AG, siempre con la
+        # recompensa original (el entorno del AG puede llevar reward shaping).
         results = episode_results(
             ev.best_weights,
             inner,
             scenarios,
-            env=ev.env,
+            env=None if inner.get("reward_shaping", False) else ev.env,
         )
 
         returns, steps = zip(*results)

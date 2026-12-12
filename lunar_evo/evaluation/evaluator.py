@@ -31,7 +31,8 @@ class Evaluator:
                 "El presupuesto no permite evaluar un individuo."
             )
 
-        self.env = make_env(cfg)
+        # recompensa original salvo reward_shaping=True (solo para el fitness)
+        self.env = make_env(cfg, shaping=cfg.get("reward_shaping", False))
 
         # Contadores.
         self.episodes = 0

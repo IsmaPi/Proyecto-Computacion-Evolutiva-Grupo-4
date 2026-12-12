@@ -17,9 +17,9 @@ funciona.
 
 ```bash
 uv venv .venv --python 3.12
-uv pip install -e ".[dev]"
-source .venv/bin/activate
-pytest -q                     # unos 2 s; tiene que salir todo en verde
+uv pip install -r requirements.txt
+source .venv/bin/activate     # Windows: .venv\Scripts\activate
+python -m unittest discover -s tests   # unos 2 s; tiene que salir todo en verde
 ```
 
 ## Qué hay en el repositorio
@@ -35,7 +35,14 @@ lunar_evo/                    código común que importa el notebook
   experiments.py              configs (DEFAULTS, make_config) y run_variants
   analysis.py                 tabla resumen con IC95, figuras y robustez final
   replay.py                   ver jugar a una red (trayectorias, fotogramas)
+  persistence.py              guardar y cargar una red en .npz (de Manual_lunar)
+  demonstrations.py           dataset de demostraciones humanas (de Manual_lunar)
+  record_demonstrations.py    grabar demostraciones con el teclado (de Manual_lunar)
+  supervised.py               clonación de comportamiento por backprop (de Manual_lunar; fuera de PLAN §0)
 configs/                      robustness_scenarios.json (100 partidas para la evaluación final)
+data/                         demostraciones humanas grabadas (de Manual_lunar)
+models/                       modelos guardados en Manual_lunar, como referencia
+tests/                        tests (unittest)
 docs/                         decisiones de diseño, progreso e informe
 results/                      salidas (no se versiona)
 ```
@@ -106,3 +113,69 @@ Prohibido (PLAN §0): RL (PPO, DQN...), imitación, backprop, NEAT y CMA-ES.
 `analysis.robustness(run, wind=False)` juega el mejor individuo de una ejecución en 100
 escenarios que el AG nunca vio (`configs/robustness_scenarios.json`). No se usa para
 elegir configuraciones.
+
+## Compartir resultados y pesos
+
+`results/` no se versiona (son cientos de MB). Hay dos niveles:
+
+**1. Las mejores redes, en git (`models/`).** La última celda del notebook copia ahí la mejor red
+de cada método (elegida por validación), el top 10 de cada semilla del PGGG y la tabla resumen:
+
+| Fichero | Qué es |
+| --- | --- |
+| `models/pggg_light_best.npz` | mejor red del PGGG (sección 6) |
+| `models/fixed_ga_rank_blx.npz`, `fixed_ga_rank_blx_shaping.npz` | mejor red del AG de red fija (sección 7.1) |
+| `models/behavior_cloning_best.npz` | mejor red de clonación de comportamiento (sección 7.2) |
+| `models/hierarchical_light/` | `pggg_s<semilla>.best.json` (top 10 con pesos), `best_overall.json`, `summary.csv` |
+
+Para usar una red sin entrenar nada:
+
+```python
+from lunar_evo.persistence import load_policy
+from lunar_evo.experiments import DEFAULTS
+from lunar_evo.evaluation import episode_returns
+
+weights, hidden, meta = load_policy("models/pggg_light_best.npz")
+cfg = {**DEFAULTS, "hidden": hidden}
+episode_returns(weights, cfg, meta["validation_scenarios"])  # sus 50 partidas de validación
+```
+
+**2. Los resultados completos, en un zip fuera de git** (Drive, Teams o un *release* de GitHub).
+Con ellos el notebook carga todas las ejecuciones en vez de repetirlas (`RERUN = False`).
+
+Quien tiene los resultados crea el zip desde la raíz del repo (sin los checkpoints `.pkl`):
+
+```powershell
+python -c "import zipfile, pathlib; z = zipfile.ZipFile('resultados.zip', 'w', zipfile.ZIP_DEFLATED); [z.write(f, f.as_posix()) for f in pathlib.Path('results').rglob('*') if f.is_file() and f.suffix != '.pkl']"
+```
+
+Quien lo recibe lo descomprime en la raíz del repo, de modo que quede `results/<experimento>/...`:
+
+```powershell
+Expand-Archive resultados.zip -DestinationPath .     # Windows
+```
+
+```bash
+unzip resultados.zip                                 # Linux / macOS
+```
+
+`*.zip` está en `.gitignore`, así que el zip no se sube al repositorio por error.
+
+## Integrado de las ramas `Manual_lunar` y `work/align-current-main`
+
+Lo útil de las dos ramas de Luis está en `main` **sin cambiar nada por defecto** (un test lo
+comprueba, y una ejecución con los valores por defecto da el mismo resultado bit a bit):
+
+- `selection = "rank"`: selección por rangos en el AG de pesos (por defecto, torneo).
+- `reward_shaping = True`: el fitness usa la recompensa modificada de `Manual_lunar`. La
+  selección, la validación y la robustez se miden siempre con la recompensa original.
+- `analysis.final_evaluation(modelos, wind)`: compara redes (JSON de resultados, dict o `.npz`)
+  en las 100 partidas de robustez. Solo para la evaluación final.
+- Demostraciones humanas y clonación de comportamiento por backprop (`supervised.py`). PLAN §0
+  lo prohíbe: es solo una referencia, no un método del proyecto. Grabar más demostraciones
+  (abre una ventana; es la única herramienta de consola):
+  `python -m lunar_evo.record_demonstrations --episodes 10 --output data/mis_demos.npz`.
+
+La sección 7 del notebook reproduce sus entrenamientos y los valida igual que el resto. Los
+scripts de consola de esas ramas (entrenar, evaluar, visualizar) no se han traído: se hace todo
+desde el notebook.

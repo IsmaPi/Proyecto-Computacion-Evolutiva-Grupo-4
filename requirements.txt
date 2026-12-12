@@ -1,0 +1,7 @@
+numpy>=1.24
+gymnasium>=1.0,<2
+box2d==2.3.10
+pygame>=2.5  # grabar demostraciones y render
+matplotlib>=3.7
+ipykernel>=6
+nbclient>=0.10  # opcional: ejecutar el notebook sin abrirlo
