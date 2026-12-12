@@ -16,6 +16,7 @@ Características:
     - Parada por convergencia, generaciones o presupuesto.
 """
 
+import json
 import pickle
 import time
 from pathlib import Path
@@ -483,6 +484,30 @@ def save_checkpoint(path, cfg, rng, evaluator, state):
     tmp.replace(path)
 
 
+BEST_FIELDS = (
+    "architecture", "hidden", "n_params", "score", "selection", "selection_std",
+    "fitness", "generation", "episodes_cum", "inner_seed", "weights",
+)
+
+
+def save_best(path, evaluator, generations, top_k=10):
+    """Escribe en JSON el mejor individuo hasta ahora y las top_k arquitecturas por score,
+    con sus pesos. Se reescribe en cada generación, así que sobrevive a un corte."""
+    ranked = sorted(evaluator.history, key=lambda e: e["score"], reverse=True)[:top_k]
+    last = generations[-1]
+    data = {
+        "generation": last["generation"],
+        "episodes": last["episodes"],
+        "time_s": last["time_s"],
+        "n_architectures_evaluated": len(evaluator.cache),
+        "best": {k: evaluator.best_entry.get(k) for k in BEST_FIELDS},
+        "top": [{k: e.get(k) for k in BEST_FIELDS} for e in ranked],
+    }
+    tmp = Path(f"{path}.tmp")
+    tmp.write_text(json.dumps(data))
+    tmp.replace(path)
+
+
 def load_checkpoint(path, cfg, rng, evaluator):
     """Restaura el estado guardado; devuelve el resto del estado del bucle."""
     data = pickle.loads(Path(path).read_bytes())
@@ -511,13 +536,15 @@ def log_generation(label, stats):
         )
 
 
-def run_hierarchical(cfg, rng, label=None, checkpoint=None):
+def run_hierarchical(cfg, rng, label=None, checkpoint=None, best_path=None):
     """Ejecuta PGGG con optimización interna de pesos.
 
     Con label, escribe una línea de progreso por generación.
     Con checkpoint (ruta), guarda el estado al final de cada generación
     y, si el fichero ya existe, continúa desde ahí con el mismo resultado
     que una ejecución sin cortes.
+    Con best_path (ruta), escribe en cada generación el mejor individuo y las
+    mejores arquitecturas con sus pesos (``save_best``).
     """
 
     validate_config(cfg)
@@ -582,6 +609,8 @@ def run_hierarchical(cfg, rng, label=None, checkpoint=None):
             stale = 0
 
         def save():
+            if best_path is not None:
+                save_best(best_path, evaluator, generations)
             if checkpoint is not None:
                 save_checkpoint(checkpoint, cfg, rng, evaluator, {
                     "population": population, "scores": scores,

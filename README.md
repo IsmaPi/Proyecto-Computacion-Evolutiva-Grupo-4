@@ -87,6 +87,8 @@ analysis.plot_progress(groups)                  # mejor resultado frente a episo
 
 Cada ejecución genera un fichero, `results/<experimento>/<nombre>_s<semilla>.json`, con la
 config, el mejor individuo (arquitectura y pesos) y el historial completo.
+El jerárquico escribe además, en cada generación, `<nombre>_s<semilla>.best.json` con el
+mejor individuo y las 10 mejores arquitecturas con sus pesos.
 
 ## Añadir algo nuevo
 

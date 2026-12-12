@@ -179,3 +179,11 @@ Sustituye a la primera versión con evolución gramatical por codones. Operadore
 - Una ejecución del jerárquico dura horas. `run_experiment` guarda el estado al final de cada generación en `results/<experimento>/<nombre>_s<semilla>.checkpoint.pkl`: población, arquitecturas entrenadas con sus pesos, contadores y estado del generador aleatorio.
 - Si el fichero existe al lanzar, la ejecución continúa desde él y el resultado es idéntico al de una sin cortes (test). Un checkpoint de otra configuración da error.
 - Al terminar se escribe el JSON de resultados y se borra el checkpoint.
+- Además, en cada generación se reescribe `<nombre>_s<semilla>.best.json` con el mejor individuo y las 10 mejores arquitecturas por score, con sus pesos (2026-12-12). No se borra al terminar, así que si una ejecución se corta queda la mejor red encontrada hasta entonces. `load_groups` ignora estos ficheros y también `best_overall.json`.
+
+## Jerárquico ligero (2026-12-12, propuesta pendiente de confirmar en equipo)
+
+- La configuración completa de la sección 6 costaba ~2,3 M de episodios por generación y semilla y se cortó tras 7,5 h en la generación 4, con el mejor score casi plano desde la generación 0.
+- Medido: el paso de Box2D (~22 µs) domina el coste; la red cuesta 4–8 µs y quitar los wrappers de Gymnasium solo da un 4 %. Solo se acelera de verdad gastando menos episodios.
+- Config ligera (`HIER_LIGHT`, experimento `hierarchical_light`): AG de pesos con población 20, paciencia 60 y como mucho 90 000 episodios; PGGG con población 12, paciencia 3 y como mucho 6 generaciones. Lo demás no cambia.
+- Calibración (6 redes × 2 semillas, 30 partidas de selección): completa +86 con ~96 000 episodios por red; ligera +37 con ~47 000; con paciencia 30, −1. La configuración completa se conserva como `HIER_FULL` (`LIGHT = False`).

@@ -92,7 +92,10 @@ def run_experiment(cfg, seed, out_dir):
     # el jerárquico guarda su estado en cada generación y continúa desde él tras un corte
     checkpoint = out_dir / f"{cfg['name']}_s{seed}.checkpoint.pkl"
     if cfg["method"] == "hierarchical":
-        outcome = run_hierarchical(cfg, rng, label=f"{cfg['name']} s{seed}", checkpoint=checkpoint)
+        # el mejor individuo y las mejores arquitecturas (con pesos), en cada generación
+        best_path = out_dir / f"{cfg['name']}_s{seed}.best.json"
+        outcome = run_hierarchical(cfg, rng, label=f"{cfg['name']} s{seed}",
+                                   checkpoint=checkpoint, best_path=best_path)
     elif cfg["method"] == "ga":
         with Evaluator(cfg) as ev:
             run_ga(cfg, ev, rng)
@@ -126,6 +129,8 @@ def load_groups(results_dir):
     """{nombre: [ejecución, ...]} de una carpeta de resultados, ordenadas por semilla."""
     groups = {}
     for path in sorted(Path(results_dir).glob("*.json")):
+        if path.name.endswith(".best.json") or path.name == "best_overall.json":
+            continue  # resúmenes de mejores individuos, no ejecuciones
         run = json.loads(path.read_text())
         groups.setdefault(run["name"], []).append(run)
     for runs in groups.values():

@@ -176,34 +176,37 @@ def plot_progress(groups, out=None):
     _finish(fig, out)
 
 
-def plot_generations(groups, out=None):
+def plot_generations(groups, out=None, diversity=True):
     """Valor mediano de la población y diversidad por generación.
 
     AG de pesos: fitness mediano y distancia media al centroide (solo generaciones
     completas), frente a los episodios. Jerárquico: score mediano y número de arquitecturas
     distintas, frente a la generación (las últimas apenas gastan episodios: casi todas
-    sus arquitecturas ya estaban entrenadas)."""
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+    sus arquitecturas ya estaban entrenadas). Con diversity=False, solo el valor mediano."""
+    fig, axes = plt.subplots(1, 2 if diversity else 1, figsize=(11, 4) if diversity else (5.5, 4), squeeze=False)
+    axes = axes[0]
     for color, (name, runs) in zip(COLORS, groups.items()):
         for i, r in enumerate(runs):
             if is_hierarchical(r):
                 gens = r["generations"]
-                diversity = [g["n_unique"] for g in gens]
+                div = [g["n_unique"] for g in gens]
                 x = [g["generation"] for g in gens]
             else:
                 gens = [g for g in r["generations"] if g["size"] == r["config"]["pop_size"]]
-                diversity = [g["diversity"] for g in gens]
+                div = [g["diversity"] for g in gens]
                 x = [g["episodes"] for g in gens]
             label = name if i == 0 else None
             axes[0].plot(x, [g["median"] for g in gens], color=color, lw=1, marker=".", label=label)
-            axes[1].plot(x, diversity, color=color, lw=1, marker=".", label=label)
+            if len(axes) > 1:
+                axes[1].plot(x, div, color=color, lw=1, marker=".", label=label)
     value = value_name(groups)
     axes[0].set_ylabel(f"{value} mediano de la población".capitalize())
-    axes[1].set_ylabel(
-        "Arquitecturas distintas en la población"
-        if value == "score"
-        else "Diversidad (distancia media al centroide)"
-    )
+    if len(axes) > 1:
+        axes[1].set_ylabel(
+            "Arquitecturas distintas en la población"
+            if value == "score"
+            else "Diversidad (distancia media al centroide)"
+        )
     for ax in axes:
         ax.set_xlabel("Generación" if value == "score" else "Episodios consumidos")
         ax.grid(alpha=0.3)
