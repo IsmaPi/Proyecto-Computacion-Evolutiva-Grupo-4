@@ -1,0 +1,4 @@
+semilla;mejor arquitectura;conexiones;selección (30);validación (50);arquitecturas entrenadas;generaciones;parada;episodios;tiempo
+0;Dense(12,tanh) -> Dense(12,tanh) -> Dense(4,tanh);336;280.3;265.0;78;6;max_generations;4.0 M;3.2 h
+1;Dense(12,tanh);160;271.0;253.3;45;3;converged;2.3 M;2.2 h
+2;Dense(8,tanh) -> Dense(8,tanh);180;281.4;243.3;45;3;converged;2.2 M;2.3 h

@@ -3,7 +3,7 @@
 Optimiza los pesos de una red neuronal de arquitectura fija.
 
 Características:
-- Selección por torneo.
+- Selección por torneo o por rangos (``selection``).
 - Elitismo.
 - Cruces configurables.
 - Mutación gaussiana.
@@ -20,6 +20,7 @@ from lunar_evo.operators import (
     crossover,
     get_n_parents,
     mutate,
+    rank_selection,
     tournament,
 )
 
@@ -55,12 +56,19 @@ def initialize_population(cfg, ev, rng):
 
 def offspring(population, fitness, cfg, rng):
     """Selecciona progenitores y genera descendientes."""
-    indices = tournament(
-        fitness=fitness,
-        k=cfg["tournament_k"],
-        rng=rng,
-        n=get_n_parents(cfg),
-    )
+    n_parents = get_n_parents(cfg)
+    selection = cfg.get("selection", "tournament")
+    if selection == "tournament":
+        indices = tournament(
+            fitness=fitness,
+            k=cfg["tournament_k"],
+            rng=rng,
+            n=n_parents,
+        )
+    elif selection == "rank":
+        indices = rank_selection(fitness=fitness, rng=rng, n=n_parents)
+    else:
+        raise ValueError(f"selection desconocida: {selection!r}")
 
     parents = [population[i] for i in indices]
 

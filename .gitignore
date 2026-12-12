@@ -10,6 +10,8 @@ __pycache__/
 # Resultados (no versionar pesos ni logs grandes)
 results/
 *.npz
+!data/*.npz
+!models/*.npz
 *.mp4
 *.gif
 

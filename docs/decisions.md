@@ -187,3 +187,19 @@ Sustituye a la primera versión con evolución gramatical por codones. Operadore
 - Medido: el paso de Box2D (~22 µs) domina el coste; la red cuesta 4–8 µs y quitar los wrappers de Gymnasium solo da un 4 %. Solo se acelera de verdad gastando menos episodios.
 - Config ligera (`HIER_LIGHT`, experimento `hierarchical_light`): AG de pesos con población 20, paciencia 60 y como mucho 90 000 episodios; PGGG con población 12, paciencia 3 y como mucho 6 generaciones. Lo demás no cambia.
 - Calibración (6 redes × 2 semillas, 30 partidas de selección): completa +86 con ~96 000 episodios por red; ligera +37 con ~47 000; con paciencia 30, −1. La configuración completa se conserva como `HIER_FULL` (`LIGHT = False`).
+
+## Integración de las ramas de Luis (2026-12-12)
+
+- De `Manual_lunar` (partía de un `main` antiguo) y `work/align-current-main` se trae lo útil,
+  adaptado a las convenciones de `main`, sin fusionar las ramas. Nada cambia por defecto.
+- **Selección por rangos:** `selection = "rank"`; por defecto, torneo.
+- **Reward shaping:** en `Manual_lunar` estaba siempre activo dentro de `make_env`, y terminaba el
+  episodio al detectar un aterrizaje "estable". Ahora es `reward_shaping` (por defecto `False`) y
+  solo lo usa el `Evaluator` del AG de pesos: selección, validación y robustez siempre con la
+  recompensa original, que es la que se reporta (ver "Función de fitness").
+- **Backprop e imitación** (`supervised.py`, `demonstrations.py`, dataset en `data/`): PLAN §0 los
+  prohíbe. Se incluyen por decisión del equipo solo como referencia, marcados así en el notebook.
+- **Evaluación final común:** `analysis.final_evaluation`, de `work/align-current-main`, sin su
+  CLI ni su README (que sustituía al de `main`).
+- No se traen los scripts de consola, los resultados JSON versionados ni el resto de modelos.
+  `.gitignore` deja versionar `data/*.npz` y `models/*.npz`.
