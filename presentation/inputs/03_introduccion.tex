@@ -1,4 +1,52 @@
 \section{Introducción}
 
-\begin{frame}{Introducción}
+\begin{frame}{El problema}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \setlength{\itemsep}{3mm}
+        \item Entorno de \textbf{Gymnasium} \parencite{towers2024gymnasium}.
+        \item Posar la nave entre las dos banderas.
+        \item \textbf{Observación:} 8 valores.
+        \item \textbf{Acciones:} 4 discretas.
+        \item Resuelto con \textbf{200 puntos} o más.
+        \item Cada partida es distinta. Hay que \textbf{generalizar}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/lunar_lander.png}\\[1mm]
+      {\footnotesize Una partida de LunarLander-v3}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Motivación y objetivo}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \textbf{Motivación}
+      \begin{itemize}
+        \item Lo habitual es entrenar la red con gradiente.
+        \item La evolución puede ajustar los pesos \parencite{such2017deep} y
+          diseñar la arquitectura \parencite{stanley2019designing}.
+      \end{itemize}
+      \begin{block}{Objetivo}
+        Arquitectura y pesos solo con algoritmos evolutivos.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Dos niveles}
+      \begin{itemize}
+        \item \textbf{Arquitectura:} programación genética guiada por gramáticas.
+        \item \textbf{Pesos:} algoritmo genético (AG).
+      \end{itemize}
+      \vspace{3mm}
+      \textbf{Preguntas}
+      \begin{enumerate}
+        \item ¿Qué AG de pesos funciona mejor?
+        \item ¿Compensa buscar la arquitectura?
+        \item ¿Generaliza a partidas nuevas?
+      \end{enumerate}
+    \end{column}
+  \end{columns}
 \end{frame}
