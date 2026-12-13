@@ -1,4 +1,151 @@
 \subsection{Resultados}
 
-\begin{frame}{Resultados}
+\begin{frame}{Las pruebas piloto guiaron el ajuste del AG}
+  \small Seis arquitecturas y cinco semillas por variante. Validación en 50
+  partidas por red.
+  \medskip
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.55\textwidth}
+      \textbf{Partidas de fitness}
+
+      \smallskip
+      \small
+      \setlength{\tabcolsep}{4pt}
+      \renewcommand{\arraystretch}{1.3}
+      \begin{tabular}{@{}lrr@{}}
+        \textbf{Variante} & \textbf{Media} & \textbf{Episodios} \\
+        \hline
+        5 fijas    & \(-26{,}6\) & \(1{,}01\) M \\
+        \rowcolor{PresentationTeal!11}
+        \textbf{15 fijas} & \(73{,}9\) & \(3{,}23\) M \\
+        5 nuevas por generación & \(48{,}3\) & \(1{,}24\) M \\
+      \end{tabular}
+
+      \smallskip
+      Las 15 fijas dieron el mayor retorno medio. Renovar las 5
+      consumió menos episodios.
+    \end{column}
+    \begin{column}{.41\textwidth}
+      \textbf{MMX con 15 partidas fijas}
+
+      \medskip
+      {\LARGE \(73{,}9 \;\to\; \textcolor{PresentationTeal}{\mathbf{142{,}2}}\)}
+
+      \smallskip
+      De 5 a 3 progenitores.
+
+      \smallskip
+      \small La mejora estimada fue de \(68{,}3\) puntos.
+      Su IC95 \([-0{,}3;\ 136{,}8]\) incluye cero.
+    \end{column}
+  \end{columns}
+
+  \note{Cada red se valida en 50 partidas. La brecha mediana entre fitness
+    y validación es 114 con cinco fijas, 41 con quince fijas y 42 con
+    cinco renovadas cada generación. Renovar partidas mejora 74,9 puntos
+    frente a cinco fijas (IC95 8,1 a 143,9). Quince fijas mejora 100,5
+    (IC95 40,7 a 157,8), con mayor coste. El intervalo de la diferencia
+    entre ambas alternativas incluye cero. BLX tuvo la mejor media
+    de los cuatro cruces iniciales, con 90,1 puntos, y su diferencia
+    frente al morfológico incluye cero. El ajuste a tres progenitores
+    se eligió por su media observada.}
+\end{frame}
+
+\begin{frame}{Una ejecución mejoró tras la población inicial}
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}lrrrr@{}}
+    \textbf{Semilla} & \textbf{Redes entrenadas} &
+      \textbf{Mejor red hallada en} & \textbf{Episodios} & \textbf{Parada} \\
+    \hline
+    \rowcolor{PresentationTeal!11}
+    \textbf{0} & 78 & \textbf{Generación 3} & \(4{,}0\) M & Tope (gen. 6) \\
+    1 & 45 & Población inicial & \(2{,}3\) M & Convergencia (gen. 3) \\
+    2 & 45 & Población inicial & \(2{,}2\) M & Convergencia (gen. 3) \\
+  \end{tabular}
+
+  \bigskip
+  \textbf{Semilla 0} \quad La puntuación \(S\) de la mejor red pasó de
+  \(262{,}9\) a \textcolor{PresentationTeal}{\(\mathbf{274{,}2}\)}.
+
+  \note{La generación 0 es la población inicial. La columna de episodios
+    suma el coste del ajuste de pesos y la selección de arquitecturas.
+    Las otras dos semillas ya tenían su mejor red al inicializar.
+    De las 168 arquitecturas entrenadas, el 33\% superó 200 puntos de retorno
+    medio en selección y el 55\% quedó por debajo de 50.}
+\end{frame}
+
+\begin{frame}{La red de la semilla 0 pasó al test}
+  \small
+  \centering
+  Seis candidatas en las mismas 50 partidas de validación.
+
+  \medskip
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular}{@{}lrr@{}}
+    \textbf{Red candidata} & \textbf{Retorno medio [IC95]} &
+      \textbf{Retorno \(\boldsymbol{\geq 200}\)} \\
+    \hline
+    \rowcolor{PresentationTeal!11}
+    \textbf{Jerárquico, semilla 0} & \(\mathbf{265{,}0}\) \([248{,}9;\ 277{,}7]\) & \textbf{47/50} \\
+    Jerárquico, semilla 1 & \(253{,}3\) \([234{,}2;\ 269{,}7]\) & 45/50 \\
+    Jerárquico, semilla 2 & \(243{,}3\) \([219{,}7;\ 264{,}6]\) & 43/50 \\
+    AG de red fija, recompensa original & \(236{,}5\) \([206{,}8;\ 259{,}9]\) & 44/50 \\
+    AG de red fija, recompensa modificada & \(161{,}1\) \([145{,}0;\ 177{,}4]\) & 17/50 \\
+    Clonación de comportamiento (referencia) & \(-79{,}2\) \([-108{,}8;\ -49{,}0]\) & 1/50 \\
+  \end{tabular}
+
+  \medskip
+  \raggedright
+  \textbf{Red elegida por retorno medio} \quad
+  Capas ocultas de 12, 12 y 4 neuronas \texttt{tanh}, con 336 parámetros.
+
+  \smallskip
+  \textbf{Presupuestos distintos} \quad \(2{,}2\) a \(4{,}0\) M de episodios
+  por semilla del jerárquico y \(24\,000\) por semilla del AG de red fija.
+
+  \note{La tabla recoge las candidatas exportadas, incluida la mejor red
+    de cada variante de red fija, y cada intervalo se calcula sobre sus 50
+    retornos. En red fija se usó una capa de 16 neuronas tanh, selección
+    por rangos y BLX. La clonación se recoge como referencia externa al
+    enfoque evolutivo. Para comparar la eficiencia de los algoritmos
+    haría falta igualar sus presupuestos.}
+\end{frame}
+
+\begin{frame}{El retorno medio bajó de 259,3 a 115,8 con viento}
+  \small Evaluamos la misma red en las mismas 100 semillas.
+
+  \medskip
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.34\textwidth}
+      \small
+      \textcolor{PresentationBlue}{\textbf{Sin viento}}
+      \quad {\Large \textcolor{PresentationBlue}{\(\mathbf{259{,}3}\)}}
+
+      IC95 \([248{,}3;\ 269{,}7]\)\\
+      \textbf{93 de 100} con retorno \(\geq 200\)
+
+      \medskip
+      \textcolor{PresentationOrange}{\textbf{Con viento}}
+      \quad {\Large \textcolor{PresentationOrange}{\(\mathbf{115{,}8}\)}}
+
+      IC95 \([89{,}9;\ 142{,}2]\)\\
+      \textbf{43 de 100} con retorno \(\geq 200\)
+    \end{column}
+    \begin{column}{.64\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/retornos_test_con_y_sin_viento.png}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \small La línea discontinua marca el umbral de 200 puntos de retorno.
+
+  \note{Las dos distribuciones corresponden a la misma política seleccionada
+    antes de abrir el test y a las mismas 100 semillas. Sin viento, los
+    259,3 puntos de media en test quedan cerca de los 265,0 de validación.
+    Con viento, la mediana cae de 271,9 a 39,2 y aparece un grupo de
+    retornos cercanos a cero. El umbral de 200 mide retorno.}
 \end{frame}
