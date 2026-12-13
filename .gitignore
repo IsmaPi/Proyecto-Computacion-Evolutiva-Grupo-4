@@ -14,6 +14,7 @@ results/
 !models/*.npz
 *.mp4
 *.gif
+!figures/*.gif
 
 # Herramientas locales de asistentes
 CLAUDE.md
