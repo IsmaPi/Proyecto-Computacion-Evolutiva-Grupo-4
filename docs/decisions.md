@@ -203,3 +203,9 @@ Sustituye a la primera versión con evolución gramatical por codones. Operadore
   CLI ni su README (que sustituía al de `main`).
 - No se traen los scripts de consola, los resultados JSON versionados ni el resto de modelos.
   `.gitignore` deja versionar `data/*.npz` y `models/*.npz`.
+
+## Evaluación final en test (2026-12-13)
+
+- La red final se elige **solo por validación** (media en las 50 partidas de selección no usadas) entre las candidatas: la mejor de cada semilla del jerárquico ligero, las dos exportadas del AG de red fija y la de clonación de comportamiento. Gana el jerárquico s0 (12-12-4 tanh, 265.0).
+- Solo esa red se juega en los 100 escenarios de `configs/robustness_scenarios.json`, una vez, sin y con viento (sección 8 del notebook): 259.3 [248.3, 269.7] y 93/100 aterrizajes sin viento; 115.8 [89.9, 142.2] y 43/100 con viento. No se cambia nada a partir de ellos. Resultados en `models/final_evaluation.json`.
+- `replay.save_gif` guarda partidas en `figures/`, que se versiona (excepción a `*.gif` en `.gitignore`).

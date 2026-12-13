@@ -34,14 +34,15 @@ lunar_evo/                    código común que importa el notebook
   network.py                  la red (MLP) y cómo se convierte en un vector de pesos
   experiments.py              configs (DEFAULTS, make_config) y run_variants
   analysis.py                 tabla resumen con IC95, figuras y robustez final
-  replay.py                   ver jugar a una red (trayectorias, fotogramas)
+  replay.py                   ver jugar a una red (trayectorias, fotogramas, GIF)
   persistence.py              guardar y cargar una red en .npz (de Manual_lunar)
   demonstrations.py           dataset de demostraciones humanas (de Manual_lunar)
   record_demonstrations.py    grabar demostraciones con el teclado (de Manual_lunar)
   supervised.py               clonación de comportamiento por backprop (de Manual_lunar; fuera de PLAN §0)
 configs/                      robustness_scenarios.json (100 partidas para la evaluación final)
 data/                         demostraciones humanas grabadas (de Manual_lunar)
-models/                       modelos guardados en Manual_lunar, como referencia
+models/                       mejores redes de cada método y evaluación final en test
+figures/                      GIF de la mejor red jugando en escenarios de test
 tests/                        tests (unittest)
 docs/                         decisiones de diseño, progreso e informe
 results/                      salidas (no se versiona)
@@ -126,6 +127,8 @@ de cada método (elegida por validación), el top 10 de cada semilla del PGGG y 
 | `models/fixed_ga_rank_blx.npz`, `fixed_ga_rank_blx_shaping.npz` | mejor red del AG de red fija (sección 7.1) |
 | `models/behavior_cloning_best.npz` | mejor red de clonación de comportamiento (sección 7.2) |
 | `models/hierarchical_light/` | `pggg_s<semilla>.best.json` (top 10 con pesos), `best_overall.json`, `summary.csv` |
+| `models/final_evaluation.json` | validación de las candidatas y retornos de la red final en los 100 escenarios de test, sin y con viento (sección 8) |
+| `figures/test_*.gif` | la red final jugando tres partidas de test (sección 8.1) |
 
 Para usar una red sin entrenar nada:
 

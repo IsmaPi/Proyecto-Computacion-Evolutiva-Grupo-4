@@ -79,3 +79,27 @@ def animation_html(weights, cfg, seed, every=3):
     anim = animation.FuncAnimation(fig, im.set_data, frames=frames, interval=60)
     plt.close(fig)
     return anim.to_jshtml()
+
+
+def save_gif(weights, cfg, seed, path, every=2, scale=0.5, fps=25):
+    """Guarda una partida como GIF (un fotograma cada ``every`` pasos, reducido a ``scale``).
+    Devuelve el resultado de :func:`play` sin los fotogramas."""
+    from pathlib import Path
+
+    from PIL import Image, ImageDraw
+
+    ep = play(weights, cfg, seed, frames_every=every)
+    images = []
+    for i, frame in enumerate(ep["frames"]):
+        img = Image.fromarray(frame)
+        img = img.resize((int(img.width * scale), int(img.height * scale)), Image.LANCZOS)
+        ImageDraw.Draw(img).text(
+            (4, 3), f"escenario {seed}  paso {min(i * every, ep['steps'])}", fill="white")
+        images.append(img)
+    last = images[-1]
+    images += [last] * fps  # se queda un segundo en el final antes de repetir
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    images[0].save(path, save_all=True, append_images=images[1:], duration=int(1000 / fps),
+                   loop=0, optimize=True)
+    return {k: v for k, v in ep.items() if k != "frames"}
