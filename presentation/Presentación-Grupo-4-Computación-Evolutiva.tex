@@ -1,0 +1,70 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{Darmstadt}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=authoryear]{biblatex}
+\addbibresource{references.bib}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamerfont{frametitle}{size=\Large}
+\setbeamerfont{title}{size=\LARGE}
+\setbeamerfont{institute}{size=\normalsize}
+\setbeamercolor{author in head/foot}{fg=white,bg=structure.fg}
+\setbeamercolor{date in head/foot}{fg=white,bg=structure.fg}
+
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \hbox{%
+    \begin{beamercolorbox}[
+      wd=.85\paperwidth,ht=2.6ex,dp=1.1ex,leftskip=9mm
+    ]{author in head/foot}%
+      \usebeamerfont{author in head/foot}%
+      \insertshortauthor\hspace{1em}\insertsectionhead
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[
+      wd=.15\paperwidth,ht=2.6ex,dp=1.1ex,center
+    ]{date in head/foot}%
+      \usebeamerfont{date in head/foot}%
+      \insertframenumber\,/\,\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+}
+
+\title{Entrenamiento de Algoritmo Evolutivo para LunarLander-v3}
+\subtitle{Grupo 4}
+\author[Grupo 4]{%
+  Juan David Cárdenas Ortiz\texorpdfstring{\quad}{, }Luis Cortés de María%
+  \texorpdfstring{\\}{, }%
+  Ismael Picazo Flores\texorpdfstring{\quad}{, }Gabriel Salt%
+  \texorpdfstring{\\}{, }%
+  Germán Sánchez Carmona\texorpdfstring{\quad}{, }Alex Sierra Alcalá}
+\institute{Universidad Politécnica de Madrid\\[2mm]
+  Máster Universitario en Inteligencia Artificial\\[1mm]
+  Computación Evolutiva}
+\date{}
+
+\begin{document}
+
+\input{inputs/01_portada}
+\input{inputs/02_indice}
+\input{inputs/03_introduccion}
+\input{inputs/04_tecnicas_estado_del_arte}
+
+\section[Desarrollo]{Desarrollo y evaluación}
+\input{inputs/05_trabajo_realizado}
+\input{inputs/06_resultados}
+\input{inputs/07_demostracion}
+
+\input{inputs/08_conclusiones}
+
+\appendix
+\input{inputs/09_bibliografia}
+\input{inputs/10_codigo}
+
+\end{document}
