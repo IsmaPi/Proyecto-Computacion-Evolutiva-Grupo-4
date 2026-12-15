@@ -22,6 +22,14 @@ source .venv/bin/activate     # Windows: .venv\Scripts\activate
 python -m unittest discover -s tests   # unos 2 s; tiene que salir todo en verde
 ```
 
+## Probar la demo
+
+Para ver jugar al mejor modelo:
+
+```bash
+python -m lunar_evo.demo
+```
+
 ## Qué hay en el repositorio
 
 ```text
@@ -35,6 +43,7 @@ lunar_evo/                    código común que importa el notebook
   experiments.py              configs (DEFAULTS, make_config) y run_variants
   analysis.py                 tabla resumen con IC95, figuras y robustez final
   replay.py                   ver jugar a una red (trayectorias, fotogramas, GIF)
+  demo.py                     ver jugar al mejor modelo
   persistence.py              guardar y cargar una red en .npz
   demonstrations.py           dataset de demostraciones humanas
   record_demonstrations.py    grabar demostraciones con el teclado
@@ -153,5 +162,5 @@ Todas están desactivadas por defecto y se activan con su clave en la config:
   en las 100 partidas de robustez. Solo para la evaluación final.
 - Clonación de comportamiento a partir de demostraciones humanas (`supervised.py`). No es un
   método evolutivo: se incluye solo como referencia de comparación. Para grabar más
-  demostraciones (abre una ventana; es la única herramienta de consola):
+  demostraciones (abre una ventana):
   `python -m lunar_evo.record_demonstrations --episodes 10 --output data/mis_demos.npz`.
