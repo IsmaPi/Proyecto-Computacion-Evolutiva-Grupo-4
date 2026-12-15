@@ -227,7 +227,7 @@
   Con 15 partidas fijas, MMX con 5 progenitores mantiene una diversidad alta
   que no se traduce en mejor validación. Con 3 progenitores la población se
   concentra antes en la zona buena: 18 de 30 entrenamientos superan los 200 puntos,
-  frente a 10. Es la configuración del AG interno del jerárquico.
+  frente a 10. Seleccionamos esta configuración para el AG interno del jerárquico.
   \note{45 segundos. La diversidad es la distancia media de la población
     a su centroide, en genes normalizados. Con 5 progenitores crece durante
     el entrenamiento; con 3, o con el intervalo de exploración a la mitad,
@@ -276,7 +276,7 @@
     \(N_{\mathrm{par}}(a)\)            & Número de pesos y sesgos (penalización por complejidad). \\
   \end{tabular}
   \par\medskip
-  {\footnotesize Adaptación del tema 4.2: retorno en lugar de error y parámetros en lugar de conexiones. Caché: se reutilizan las evaluaciones de arquitecturas ya entrenadas.}
+  {\footnotesize Adaptación del tema 4.2: retorno en lugar de error y parámetros en lugar de conexiones.}
   \note{Por cada arquitectura nueva se ejecuta un AG de pesos completo.
     Una arquitectura que ya se evaluó conserva su evaluación dentro de
     esa ejecución. La fórmula sigue el criterio del tema 4.2, que combina
@@ -289,7 +289,7 @@
   \centering
   \renewcommand{\arraystretch}{1.13}
   \begin{tabular}{@{}lcc@{}}
-                         & \textcolor{PresentationBlue}{\textbf{PGGG (diseño)}} & \textcolor{PresentationTeal}{\textbf{AG (pesos)}} \\
+                         & \textcolor{PresentationBlue}{\textbf{PGGG (arquitectura)}} & \textcolor{PresentationTeal}{\textbf{AG (pesos)}} \\
     \hline
     Población            & 12                                                   & 20                                                \\
     Selección / elitismo & Torneo de 2 / 1                                      & Torneo de 3 / 2                                   \\
