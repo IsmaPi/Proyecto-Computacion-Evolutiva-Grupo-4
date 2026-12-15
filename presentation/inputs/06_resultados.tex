@@ -3,11 +3,11 @@
 \begin{frame}{Qué encontró la búsqueda de arquitecturas}
   \small
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{.55\textwidth}
+    \begin{column}{.5\textwidth}
       \centering
-      \includegraphics[width=\linewidth]{figures/jerarquico_arquitecturas.png}
+      \includegraphics[width=.9\linewidth]{figures/jerarquico_arquitecturas.png}
     \end{column}
-    \begin{column}{.42\textwidth}
+    \begin{column}{.47\textwidth}
       Las 3 ejecuciones entrenaron \textbf{168 arquitecturas} (143 distintas).
       Cada punto es una.
 
@@ -21,19 +21,14 @@
         \textcolor{PresentationBlue}{Solo \texttt{tanh}} & 216 & 37 de 66 \\
         \textcolor{PresentationOrange}{Con alguna ReLU} & \(-53\) & 18 de 102 \\
       \end{tabular}}
-
-      \medskip
-      \raggedright
-      \begin{itemize}
-        \setlength{\itemsep}{1mm}
-        \item Lo que separa a las buenas es la activación, no el tamaño:
-              hay redes de más de 200 puntos de 160 a 1876 parámetros.
-        \item La penalización por tamaño desempata: las tres mejores tienen
-              160--336 parámetros.
-        \item Solo la semilla 0 mejoró su población inicial.
-      \end{itemize}
     \end{column}
   \end{columns}
+
+  \medskip
+  Lo que separa a las buenas es la activación, no el tamaño: hay redes de más de
+  200 puntos desde 160 hasta 1876 parámetros. La penalización por tamaño desempata,
+  y por eso las tres mejores tienen 160--336 parámetros. Solo la semilla 0
+  mejoró su población inicial.
   \note{60 segundos. El eje vertical es el retorno medio en las 30 partidas
     de selección de cada arquitectura, ya entrenada por el AG interno; el
     horizontal, su número de pesos y sesgos en escala logarítmica. Hay dos
