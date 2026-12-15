@@ -160,15 +160,13 @@
 \begin{frame}{Primero, el AG de pesos: con 5 partidas fijas se sobreajusta}
   \small
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{.5\textwidth}
+    \begin{column}{.46\textwidth}
       \centering
-      \includegraphics[width=\linewidth]{figures/fase1_sobreajuste.png}\\
+      \includegraphics[width=.88\linewidth]{figures/fase1_sobreajuste.png}\\
       {\scriptsize Cada punto, un entrenamiento: 6 redes \(\times\) 5 semillas por variante.}
     \end{column}
-    \begin{column}{.47\textwidth}
-      Para ajustar el AG sorteamos con GBIM \textbf{6 redes de la gramática},
-      2 de cada número de capas. \textbf{Fitness} = retorno medio en las partidas
-      de entrenamiento; cada red entrenada se probó en otras 50 de validación.
+    \begin{column}{.51\textwidth}
+      Sorteamos con GBIM \textbf{6 redes de la gramática}, 2 de cada número de capas.
 
       \medskip
       \centering
@@ -183,17 +181,15 @@
         \rowcolor{PresentationTeal!11}
         \textbf{15 fijas} & \(\mathbf{73{,}9}\) & 41 & \(3{,}23\) M \\
       \end{tabular}}
-
-      \medskip
-      \raggedright
-      Con 5 fijas los puntos caen muy por debajo de la diagonal: la red se aprende
-      sus 5 partidas.
-
-      \smallskip
-      Usamos \textbf{15 partidas fijas}, la mayor media en validación. Frente a
-      5 nuevas por generación la diferencia no es significativa.
     \end{column}
   \end{columns}
+
+  \medskip
+  {\footnotesize
+  \textbf{Fitness} = retorno medio en las partidas de entrenamiento; cada red entrenada se
+  probó en otras 50 de validación. Con 5 fijas los puntos caen muy por debajo de la diagonal:
+  la red se aprende sus 5 partidas. Usamos \textbf{15 partidas fijas}, la mayor media en
+  validación; frente a 5 nuevas por generación la diferencia no es significativa.\par}
   \note{45 segundos. Una semilla de partida fija un escenario del simulador.
     Con semillas fijas, todas las redes juegan los mismos escenarios durante
     el entrenamiento. Al renovar las cinco, se sortea un lote común para
