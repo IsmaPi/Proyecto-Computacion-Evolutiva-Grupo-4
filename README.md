@@ -35,12 +35,12 @@ lunar_evo/                    código común que importa el notebook
   experiments.py              configs (DEFAULTS, make_config) y run_variants
   analysis.py                 tabla resumen con IC95, figuras y robustez final
   replay.py                   ver jugar a una red (trayectorias, fotogramas, GIF)
-  persistence.py              guardar y cargar una red en .npz (de Manual_lunar)
-  demonstrations.py           dataset de demostraciones humanas (de Manual_lunar)
-  record_demonstrations.py    grabar demostraciones con el teclado (de Manual_lunar)
-  supervised.py               clonación de comportamiento por backprop (de Manual_lunar; fuera de PLAN §0)
+  persistence.py              guardar y cargar una red en .npz
+  demonstrations.py           dataset de demostraciones humanas
+  record_demonstrations.py    grabar demostraciones con el teclado
+  supervised.py               clonación de comportamiento por backprop (solo como referencia)
 configs/                      robustness_scenarios.json (100 partidas para la evaluación final)
-data/                         demostraciones humanas grabadas (de Manual_lunar)
+data/                         demostraciones humanas grabadas
 models/                       mejores redes de cada método y evaluación final en test
 figures/                      GIF de la mejor red jugando en escenarios de test
 tests/                        tests (unittest)
@@ -48,7 +48,7 @@ docs/                         decisiones de diseño, progreso e informe
 results/                      salidas (no se versiona)
 ```
 
-No hay scripts de consola: todo se hace desde
+Todo se hace desde
 [lunar_lander_evolution.ipynb](lunar_lander_evolution.ipynb). Se guarda con las salidas,
 así que también se puede leer sin ejecutarlo.
 
@@ -91,7 +91,7 @@ analysis.plot_progress(groups)                  # mejor resultado frente a episo
   Con `rerun=True` se repiten.
 - `n_workers` > 1 entrena en paralelo las arquitecturas de cada generación. El total de
   procesos es ejecuciones × `n_workers`: ajústalo a los núcleos de la máquina.
-- Después de la tabla y las figuras, unas **observaciones** comprobadas con los datos..
+- Después de la tabla y las figuras, unas **observaciones** comprobadas con los datos.
 
 Cada ejecución genera un fichero, `results/<experimento>/<nombre>_s<semilla>.json`, con la
 config, el mejor individuo (arquitectura y pesos) y el historial completo.
@@ -107,7 +107,7 @@ mejor individuo y las 10 mejores arquitecturas con sus pesos.
   `run_experiment` ([lunar_evo/experiments.py](lunar_evo/experiments.py)).
 - Siempre con un test en [tests/](tests/) que compruebe que respeta el presupuesto.
 
-Prohibido (PLAN §0): RL (PPO, DQN...), imitación, backprop, NEAT y CMA-ES.
+Fuera del alcance del proyecto: RL (PPO, DQN...), imitación, backprop, NEAT y CMA-ES.
 
 ## Robustez
 
@@ -142,21 +142,16 @@ cfg = {**DEFAULTS, "hidden": hidden}
 episode_returns(weights, cfg, meta["validation_scenarios"])  # sus 50 partidas de validación
 ```
 
-## Integrado de las ramas `Manual_lunar` y `work/align-current-main`
+## Opciones adicionales
 
-Lo útil de las dos ramas de Luis está en `main` **sin cambiar nada por defecto** (un test lo
-comprueba, y una ejecución con los valores por defecto da el mismo resultado bit a bit):
+Todas están desactivadas por defecto y se activan con su clave en la config:
 
 - `selection = "rank"`: selección por rangos en el AG de pesos (por defecto, torneo).
-- `reward_shaping = True`: el fitness usa la recompensa modificada de `Manual_lunar`. La
-  selección, la validación y la robustez se miden siempre con la recompensa original.
+- `reward_shaping = True`: el fitness usa una recompensa modificada. La selección, la
+  validación y la robustez se miden siempre con la recompensa original.
 - `analysis.final_evaluation(modelos, wind)`: compara redes (JSON de resultados, dict o `.npz`)
   en las 100 partidas de robustez. Solo para la evaluación final.
-- Demostraciones humanas y clonación de comportamiento por backprop (`supervised.py`). PLAN §0
-  lo prohíbe: es solo una referencia, no un método del proyecto. Grabar más demostraciones
-  (abre una ventana; es la única herramienta de consola):
+- Clonación de comportamiento a partir de demostraciones humanas (`supervised.py`). No es un
+  método evolutivo: se incluye solo como referencia de comparación. Para grabar más
+  demostraciones (abre una ventana; es la única herramienta de consola):
   `python -m lunar_evo.record_demonstrations --episodes 10 --output data/mis_demos.npz`.
-
-La sección 7 del notebook reproduce sus entrenamientos y los valida igual que el resto. Los
-scripts de consola de esas ramas (entrenar, evaluar, visualizar) no se han traído: se hace todo
-desde el notebook.
