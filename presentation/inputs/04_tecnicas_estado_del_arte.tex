@@ -33,6 +33,12 @@
     \textbf{Árboles de derivación de dimensión variable} sujetos a una gramática libre de contexto.
 
     \medskip
+    \tikzset{
+        arbol/.style={x=.65cm,y=.68cm,>=latex,draw=PresentationBlue,
+            every node/.style={font=\scriptsize}},
+        n/.style={circle,draw=PresentationBlue,fill=PresentationBlue!12,inner sep=0pt,minimum size=3.3mm},
+        seleccionado/.style={n,draw=PresentationTeal,fill=PresentationTeal!30,thick}
+    }
     \begin{columns}[T,onlytextwidth]
         \begin{column}{.29\textwidth}
             \centering
@@ -40,9 +46,7 @@
             {\scriptsize Inicialización}
 
             \medskip
-            \begin{tikzpicture}[x=.65cm,y=.68cm,>=latex,
-                    every node/.style={font=\scriptsize},
-                    n/.style={circle,draw=PresentationBlue,fill=PresentationBlue!12,inner sep=0pt,minimum size=3.3mm}]
+            \begin{tikzpicture}[arbol]
                 \node[n] (a) at (0,1.8) {};
                 \node[n] (b) at (-.55,.9) {};
                 \node[n] (c) at (.55,.9) {};
@@ -62,25 +66,23 @@
             {\scriptsize Cruce}
 
             \medskip
-            \begin{tikzpicture}[x=.66cm,y=.65cm,>=latex,
-                    every node/.style={font=\scriptsize},
-                    root/.style={draw=PresentationBlue,rounded corners=1pt,fill=PresentationBlue!8,inner sep=2pt},
-                    val/.style={draw=PresentationTeal,rounded corners=1pt,fill=PresentationTeal!11,inner sep=2pt}]
-                \node[root] (a) at (-1.55,1.8) {\texttt{<neurons>}};
-                \node[root] (b) at (1.55,1.8) {\texttt{<neurons>}};
-                \node[val] (c) at (-1.55,.95) {12};
-                \node[val] (d) at (1.55,.95) {24};
-                \draw[PresentationBlue] (a)--(c) (b)--(d);
-                \draw[<->,thick,PresentationTeal] (c.east)--(d.west);
-                \node at (-1.55,.38) {ReLU};
-                \node at (1.55,.38) {tanh};
-                \node at (0,.12) {$\downarrow$};
-                \node at (-1.55,-.35) {\texttt{24 ReLU}};
-                \node at (1.55,-.35) {\texttt{12 tanh}};
+            \begin{tikzpicture}[arbol]
+                \foreach \lado in {-1,1}{
+                    \node[n] (raiz) at (1.55*\lado,1.8) {};
+                    \node[n] (hoja) at (2.1*\lado,.9) {};
+                    \node[seleccionado] (rama\lado) at (\lado,.9) {};
+                    \draw (hoja)--(raiz)--(rama\lado);
+                }
+                \node[seleccionado] (a) at (-1.32,0) {};
+                \node[seleccionado] (b) at (-.68,0) {};
+                \node[seleccionado] (c) at (1,0) {};
+                \draw[PresentationTeal] (a)--(rama-1)--(b) (rama1)--(c);
+                \draw[<->,thick,PresentationTeal,shorten <=2pt,shorten >=2pt] (rama-1)--(rama1);
+                \path (0,-.28);
             \end{tikzpicture}
             \par\smallskip
             \raggedright
-            Intercambia subárboles con el mismo símbolo no terminal.
+            Intercambia subárboles con el\newline mismo símbolo no terminal.
         \end{column}
         \begin{column}{.29\textwidth}
             \centering
@@ -88,14 +90,18 @@
             {\scriptsize Mutación}
 
             \medskip
-            \begin{tikzpicture}[x=.61cm,y=.67cm,>=latex,
-                    every node/.style={font=\scriptsize},
-                    root/.style={draw=PresentationBlue,rounded corners=1pt,fill=PresentationBlue!8,inner sep=2pt}]
-                \node[root] (a) at (0,1.8) {\texttt{<activation>}};
-                \node (b) at (0,.95) {ReLU};
-                \node (c) at (0,-.16) {\textcolor{PresentationTeal}{\textbf{tanh}}};
-                \draw[PresentationBlue] (a)--(b);
-                \draw[->,thick,PresentationTeal] (b)--node[right,font=\tiny]{GBIM}(c);
+            \begin{tikzpicture}[arbol]
+                \foreach \x in {-1.35,1.35}{
+                    \node[n] (raiz) at (\x,1.8) {};
+                    \node[n] (hoja) at (\x-.47,.9) {};
+                    \node[seleccionado] (rama) at (\x+.47,.9) {};
+                    \draw (hoja)--(raiz)--(rama);
+                }
+                \node[seleccionado] (a) at (1.5,0) {};
+                \node[seleccionado] (b) at (2.14,0) {};
+                \draw[PresentationTeal] (a)--(rama)--(b);
+                \draw[->,thick,PresentationTeal] (-.46,.9)--(.46,.9) node[midway,above,font=\tiny]{GBIM};
+                \path (0,-.28);
             \end{tikzpicture}
             \par\smallskip
             \raggedright
@@ -107,14 +113,13 @@
         \centering\footnotesize
         \textbf{Propiedad del cierre} (validez sintáctica) y control de profundidad para limitar el \emph{code bloat}.
     \end{beamercolorbox}
-    \smallskip
-    {\scriptsize \parencite{tecGarcia2007,tecWhigham1995,tecCouchet2007Operators}.}
+    \nocite{tecGarcia2007,tecWhigham1995,tecCouchet2007Operators}
     \note{(65--75 s) Frente a una codificación de longitud fija, los árboles
         permiten variar la estructura. La gramática impone las reglas de las
         soluciones admisibles. GBIM utiliza una profundidad objetivo y una tabla
         de longitudes para elegir producciones compatibles. Whigham intercambia
-        subárboles del mismo no terminal; en el ejemplo los tamaños se intercambian
-        y las activaciones originales se conservan. GBM regenera un subárbol
+        subárboles del mismo no terminal; la flecha doble indica el intercambio
+        de las dos ramas resaltadas. GBM regenera un subárbol
         usando la gramática: puede cambiar una activación, una capa o un bloque
         de capas. Whigham asegura el cierre sintáctico, pero no controla por sí
         solo el code bloat; se comprueba la profundidad de los descendientes.
@@ -172,8 +177,7 @@
     $\theta_i'=\theta_i+\varepsilon,\qquad \varepsilon\sim\mathcal{N}(0,\sigma^2)$
     \par\smallskip
     {\footnotesize Se aplica con cierta probabilidad a cada gen; $\sigma$ controla la intensidad.}
-    \vfill
-    {\scriptsize Cruce morfológico: \textcite{tecBarrios2003MMX}.}
+    \nocite{tecBarrios2003MMX}
     \note{(75--85 s) Para una arquitectura dada todos los individuos tienen
         la misma longitud, aunque esa longitud varía entre arquitecturas.
         El fitness se obtiene evaluando la red, no por backpropagation.
