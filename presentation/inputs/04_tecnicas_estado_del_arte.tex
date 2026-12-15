@@ -1,0 +1,190 @@
+\providecolor{PresentationBlue}{HTML}{294F8C}
+\providecolor{PresentationTeal}{HTML}{087F83}
+
+\section{Técnicas empleadas}
+
+\begin{frame}{El esquema del temario para construir redes}
+    \centering
+    \includegraphics[width=\linewidth]{figures/esquema_jerarquico_tema_4_2.png}
+
+    \bigskip
+    \textcolor{PresentationBlue}{\textbf{Diseño}} \quad
+    La PGGG propone una arquitectura.
+
+    \smallskip
+    \textcolor{PresentationTeal}{\textbf{Entrenamiento}} \quad
+    El AG interno ajusta sus pesos y sesgos.
+
+    \medskip
+    {\scriptsize Temario de Computación Evolutiva, tema 4.2, diapositiva 6
+        \parencite{couchet2007grammar}.}
+    \note{Señalar las dos flechas del esquema. El diseño envía la arquitectura
+        candidata al módulo de entrenamiento. La evaluación vuelve al diseño
+        para guiar la elección de las siguientes arquitecturas. En el proyecto
+        fijamos la gramática para ocho entradas y cuatro salidas y usamos
+        un AG de pesos como módulo de entrenamiento. El tema 4.3, diapositiva 24,
+        muestra el anidamiento de forma explícita para un sistema basado en
+        reglas. Aquí usamos el tema 4.2 porque sus dos módulos corresponden al
+        diseño y al entrenamiento de una red neuronal.}
+\end{frame}
+
+\begin{frame}{Diseño de arquitecturas mediante PGGG}
+    \small
+    \textbf{Árboles de derivación de dimensión variable} sujetos a una gramática libre de contexto.
+
+    \medskip
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.29\textwidth}
+            \centering
+            \textcolor{PresentationBlue}{\large\bfseries GBIM}\par
+            {\scriptsize Inicialización}
+
+            \medskip
+            \begin{tikzpicture}[x=.65cm,y=.68cm,>=latex,
+                    every node/.style={font=\scriptsize},
+                    n/.style={circle,draw=PresentationBlue,fill=PresentationBlue!12,inner sep=0pt,minimum size=3.3mm}]
+                \node[n] (a) at (0,1.8) {};
+                \node[n] (b) at (-.55,.9) {};
+                \node[n] (c) at (.55,.9) {};
+                \node[n] (d) at (-.82,0) {};
+                \node[n] (e) at (-.27,0) {};
+                \draw[PresentationBlue] (a)--(b) (a)--(c) (b)--(d) (b)--(e);
+                \draw[PresentationTeal,dashed] (-1.25,-.28)--(1.0,-.28);
+                \draw[<->,PresentationTeal] (1.15,1.8)--(1.15,-.28) node[midway,right] {$D_{\max}$};
+            \end{tikzpicture}
+            \par\smallskip
+            \raggedright
+            Genera árboles sin superar la profundidad máxima.
+        \end{column}
+        \begin{column}{.38\textwidth}
+            \centering
+            \textcolor{PresentationBlue}{\large\bfseries Whigham (WX)}\par
+            {\scriptsize Cruce}
+
+            \medskip
+            \begin{tikzpicture}[x=.66cm,y=.65cm,>=latex,
+                    every node/.style={font=\scriptsize},
+                    root/.style={draw=PresentationBlue,rounded corners=1pt,fill=PresentationBlue!8,inner sep=2pt},
+                    val/.style={draw=PresentationTeal,rounded corners=1pt,fill=PresentationTeal!11,inner sep=2pt}]
+                \node[root] (a) at (-1.55,1.8) {\texttt{<neurons>}};
+                \node[root] (b) at (1.55,1.8) {\texttt{<neurons>}};
+                \node[val] (c) at (-1.55,.95) {12};
+                \node[val] (d) at (1.55,.95) {24};
+                \draw[PresentationBlue] (a)--(c) (b)--(d);
+                \draw[<->,thick,PresentationTeal] (c.east)--(d.west);
+                \node at (-1.55,.38) {ReLU};
+                \node at (1.55,.38) {tanh};
+                \node at (0,.12) {$\downarrow$};
+                \node at (-1.55,-.35) {\texttt{24 ReLU}};
+                \node at (1.55,-.35) {\texttt{12 tanh}};
+            \end{tikzpicture}
+            \par\smallskip
+            \raggedright
+            Intercambia subárboles con el mismo símbolo no terminal.
+        \end{column}
+        \begin{column}{.29\textwidth}
+            \centering
+            \textcolor{PresentationBlue}{\large\bfseries GBM}\par
+            {\scriptsize Mutación}
+
+            \medskip
+            \begin{tikzpicture}[x=.61cm,y=.67cm,>=latex,
+                    every node/.style={font=\scriptsize},
+                    root/.style={draw=PresentationBlue,rounded corners=1pt,fill=PresentationBlue!8,inner sep=2pt}]
+                \node[root] (a) at (0,1.8) {\texttt{<activation>}};
+                \node (b) at (0,.95) {ReLU};
+                \node (c) at (0,-.16) {\textcolor{PresentationTeal}{\textbf{tanh}}};
+                \draw[PresentationBlue] (a)--(b);
+                \draw[->,thick,PresentationTeal] (b)--node[right,font=\tiny]{GBIM}(c);
+            \end{tikzpicture}
+            \par\smallskip
+            \raggedright
+            Regenera subárboles válidos mediante GBIM.
+        \end{column}
+    \end{columns}
+    \vfill
+    \begin{beamercolorbox}[rounded=true,sep=1mm]{block body}
+        \centering\footnotesize
+        \textbf{Propiedad del cierre} (validez sintáctica) y control de profundidad para limitar el \emph{code bloat}.
+    \end{beamercolorbox}
+    \smallskip
+    {\scriptsize \parencite{tecGarcia2007,tecWhigham1995,tecCouchet2007Operators}.}
+    \note{(65--75 s) Frente a una codificación de longitud fija, los árboles
+        permiten variar la estructura. La gramática impone las reglas de las
+        soluciones admisibles. GBIM utiliza una profundidad objetivo y una tabla
+        de longitudes para elegir producciones compatibles. Whigham intercambia
+        subárboles del mismo no terminal; en el ejemplo los tamaños se intercambian
+        y las activaciones originales se conservan. GBM regenera un subárbol
+        usando la gramática: puede cambiar una activación, una capa o un bloque
+        de capas. Whigham asegura el cierre sintáctico, pero no controla por sí
+        solo el code bloat; se comprueba la profundidad de los descendientes.
+        Los ejemplos son esquemáticos y se han elaborado para esta presentación.}
+\end{frame}
+
+\begin{frame}{Entrenamiento mediante AAGG de codificación real}
+    \small
+    Para una arquitectura fija, cada individuo codifica sus pesos y sesgos:
+    \[
+        \boldsymbol{\theta}=\bigl[\operatorname{vec}(W_1),b_1,\operatorname{vec}(W_2),b_2,\ldots\bigr]
+        \in\mathbb{R}^{N_{\mathrm{par}}}.
+    \]
+    \vspace{-2mm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{.49\textwidth}
+            \textcolor{PresentationTeal}{\textbf{Operadores de cruce}}
+            \smallskip
+            \renewcommand{\arraystretch}{1.2}
+            {\footnotesize
+                \begin{tabular}{@{}lp{.64\linewidth}@{}}
+                    Uniforme                                   & Herencia de genes.                                      \\
+                    Aritmético                                 & Combinación lineal.                                     \\
+                    BLX-$\alpha$                               & Intervalo ampliado.                                     \\
+                    \textcolor{PresentationTeal}{\textbf{MMX}} & Intervalo adaptado a la dispersión de los progenitores. \\
+                \end{tabular}}
+            \par\smallskip
+            {\scriptsize Comparamos los cuatro: ninguno superó claramente a MMX.}
+        \end{column}
+        \begin{column}{.48\textwidth}
+            \textcolor{PresentationTeal}{\textbf{Cruce morfológico (MMX)}}
+            \par\smallskip
+            \centering
+            \begin{tikzpicture}[x=.61cm,y=.58cm,>=latex,
+                    every node/.style={font=\scriptsize}]
+                % Ambas filas comparten la misma escala. Ejemplos cualitativos.
+                \node[anchor=west] at (0,2.1) {Poca dispersión: exploración};
+                \draw[gray!65] (0,1.45)--(8,1.45);
+                \draw[PresentationTeal,line width=2.1pt] (2.1,1.45)--(5.9,1.45);
+                \foreach \x in {3.35,4,4.65} {\fill[PresentationBlue] (\x,1.45) circle (2pt);}
+                \node[anchor=west] at (0,.75) {Mucha dispersión: explotación};
+                \draw[gray!65] (0,.1)--(8,.1);
+                \draw[PresentationTeal,line width=2.1pt] (2.4,.1)--(5.6,.1);
+                \foreach \x in {.9,4,7.1} {\fill[PresentationBlue] (\x,.1) circle (2pt);}
+                \fill[PresentationBlue] (.18,-.6) circle (2pt);
+                \node[anchor=west] at (.32,-.6) {Progenitor};
+                \draw[PresentationTeal,line width=2.1pt] (3.4,-.6)--(4.05,-.6);
+                \node[anchor=west] at (4.17,-.6) {Intervalo};
+            \end{tikzpicture}
+            \par{\scriptsize Esquema cualitativo para un gen.}
+        \end{column}
+    \end{columns}
+    \medskip
+    \textcolor{PresentationTeal}{\textbf{Mutación gaussiana:}}\quad
+    $\theta_i'=\theta_i+\varepsilon,\qquad \varepsilon\sim\mathcal{N}(0,\sigma^2)$
+    \par\smallskip
+    {\footnotesize Se aplica con cierta probabilidad a cada gen; $\sigma$ controla la intensidad.}
+    \vfill
+    {\scriptsize Cruce morfológico: \textcite{tecBarrios2003MMX}.}
+    \note{(75--85 s) Para una arquitectura dada todos los individuos tienen
+        la misma longitud, aunque esa longitud varía entre arquitecturas.
+        El fitness se obtiene evaluando la red, no por backpropagation.
+        El cruce uniforme copia genes; el aritmético combina valores; BLX
+        amplía el intervalo entre extremos. MMX utiliza varios progenitores
+        y adapta el intervalo de generación por gen: con valores próximos
+        puede ampliarlo para favorecer la exploración, y con valores dispersos
+        puede estrecharlo para favorecer la explotación. En el código se trabaja
+        con genes normalizados; los dos intervalos ilustran el principio, no
+        corresponden a valores medidos ni a una configuración numérica exacta.
+        La mutación introduce ruido gaussiano. La selección por torneo y el
+        reemplazo con elitismo completan el AG. La siguiente sección concreta
+        las gramáticas, configuraciones y funciones de fitness del proyecto.}
+\end{frame}

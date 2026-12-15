@@ -1,0 +1,320 @@
+\section{Trabajo realizado}
+
+\begin{frame}{Qué redes genera nuestra gramática}
+  \centering
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}l@{\quad\(\mathrel{::=}\)\quad}l@{}}
+    \texttt{\textless{}network\textgreater{}}                              & \texttt{Input(8)} \(\to\) \textcolor{PresentationTeal}{\texttt{\textless{}hidden\textgreater{}}} \(\to\) \texttt{Dense(4,linear)}         \\
+    \textcolor{PresentationTeal}{\texttt{\textless{}hidden\textgreater{}}} & \texttt{\textless{}hidden\textgreater{}} \(\to\) \texttt{\textless{}layer\textgreater{}} \(\mid\) \texttt{\textless{}layer\textgreater{}} \\
+    \texttt{\textless{}layer\textgreater{}}                                & \texttt{Dense(\textless{}neurons\textgreater{},\textless{}activation\textgreater{})}                                                      \\
+    \texttt{\textless{}neurons\textgreater{}}                              & \texttt{4} \(\mid\) \texttt{8} \(\mid\) \texttt{12}
+    \(\mid\) \texttt{16} \(\mid\) \texttt{24} \(\mid\) \texttt{32}                                                                                                                                                     \\
+    \texttt{\textless{}activation\textgreater{}}                           & \texttt{relu} \(\mid\) \texttt{tanh}                                                                                                      \\
+  \end{tabular}
+  \par\bigskip
+  La gramática es recursiva; la restricción $D_{\max}=6$ limita la búsqueda a 1--3 capas ocultas.
+  \par\medskip
+  \textcolor{PresentationTeal}{\textbf{1884 arquitecturas posibles}}
+  \note{La entrada y la salida están fijadas. La regla recursiva de hidden permite añadir capas sin un máximo explícito en la gramática. GBIM y las comprobaciones de profundidad durante el cruce y la mutación imponen el límite del experimento. Cada capa tiene 12 combinaciones de tamaño y activación.
+    Con una, dos o tres capas hay 12 más 144 más 1728 arquitecturas.}
+\end{frame}
+
+\begin{frame}{Del árbol de derivación a la palabra}
+  \centering
+  \begin{tikzpicture}[
+      x=.93cm, y=.88cm,
+      symbol/.style={font=\scriptsize\ttfamily, inner xsep=2.5pt, inner ysep=2pt,
+          rounded corners=1.5pt},
+      nonterminal/.style={symbol, draw=PresentationBlue!50, fill=PresentationBlue!9,
+          text=PresentationBlue},
+      terminal/.style={symbol, fill=PresentationTeal!13, text=PresentationTeal},
+      branch/.style={draw=PresentationBlue!50, semithick}]
+    \node[nonterminal] (network) at (6.6,0) {\textless{}network\textgreater{}};
+    \node[terminal] (input) at (0,-.85) {Input(8)};
+    \node[terminal] (first arrow) at (2,-.85) {\(\to\)};
+    \node[nonterminal] (hidden) at (6.6,-.85) {\textless{}hidden\textgreater{}};
+    \node[terminal] (last arrow) at (11,-.85) {\(\to\)};
+    \node[terminal] (output) at (13,-.85) {Dense(4,linear)};
+    \node[nonterminal] (first hidden) at (3.4,-1.7) {\textless{}hidden\textgreater{}};
+    \node[terminal] (middle arrow) at (6.6,-1.7) {\(\to\)};
+    \node[nonterminal] (second layer) at (9.8,-1.7) {\textless{}layer\textgreater{}};
+    \node[nonterminal] (first layer) at (3.4,-2.55) {\textless{}layer\textgreater{}};
+    \node[terminal] (first dense) at (.65,-3.4) {Dense(};
+    \node[nonterminal] (first neurons) at (2.05,-3.4) {\textless{}neurons\textgreater{}};
+    \node[terminal] (first comma) at (3.35,-3.4) {,};
+    \node[nonterminal] (first activation) at (4.72,-3.4) {\textless{}activation\textgreater{}};
+    \node[terminal] (first closing) at (6.1,-3.4) {)};
+    \node[terminal] (eight) at (2.05,-4.25) {8};
+    \node[terminal] (tanh) at (4.72,-4.25) {tanh};
+    \node[terminal] (second dense) at (7.1,-2.55) {Dense(};
+    \node[nonterminal] (second neurons) at (8.45,-2.55) {\textless{}neurons\textgreater{}};
+    \node[terminal] (second comma) at (9.7,-2.55) {,};
+    \node[nonterminal] (second activation) at (11.06,-2.55) {\textless{}activation\textgreater{}};
+    \node[terminal] (second closing) at (12.45,-2.55) {)};
+    \node[terminal] (four) at (8.45,-3.4) {4};
+    \node[terminal] (relu) at (11.06,-3.4) {relu};
+    \foreach \child in {input,first arrow,hidden,last arrow,output} {
+        \draw[branch] (network.south) -- (\child.north);
+      }
+    \foreach \child in {first hidden,middle arrow,second layer} {
+        \draw[branch] (hidden.south) -- (\child.north);
+      }
+    \draw[branch] (first hidden) -- (first layer);
+    \foreach \child in {first dense,first neurons,first comma,first activation,first closing} {
+        \draw[branch] (first layer.south) -- (\child.north);
+      }
+    \foreach \child in {second dense,second neurons,second comma,second activation,second closing} {
+        \draw[branch] (second layer.south) -- (\child.north);
+      }
+    \draw[branch] (first neurons) -- (eight);
+    \draw[branch] (first activation) -- (tanh);
+    \draw[branch] (second neurons) -- (four);
+    \draw[branch] (second activation) -- (relu);
+  \end{tikzpicture}\par
+  \par\medskip
+  \textcolor{PresentationTeal}{\textbf{Palabra}}
+  \par\smallskip
+  \small\texttt{Input(8)} \(\to\) \texttt{Dense(8,tanh)} \(\to\)
+  \texttt{Dense(4,relu)} \(\to\) \texttt{Dense(4,linear)}
+  \note{El código decodifica los dos nodos layer en las capas ocultas
+      [8, tanh] y [4, relu].}
+\end{frame}
+
+\begin{frame}{Una red válida, neurona a neurona}
+  \centering
+  \begin{tikzpicture}[
+      neuron/.style={circle, draw, thick, minimum size=3.1mm, inner sep=0pt},
+      layer label/.style={font=\small\bfseries, align=center, anchor=south},
+      endpoint label/.style={font=\scriptsize, inner sep=2pt}]
+    \foreach \i in {1,...,8} {
+        \coordinate (input-\i) at (0,{(4.5-\i)*.37});
+        \coordinate (hidden-a-\i) at (3.2,{(4.5-\i)*.37});
+      }
+    \foreach \i in {1,...,4} {
+        \coordinate (hidden-b-\i) at (6.4,{(2.5-\i)*.62});
+        \coordinate (output-\i) at (9.6,{(2.5-\i)*.62});
+      }
+    \foreach \i in {1,...,8} {
+        \foreach \j in {1,...,8} {
+            \draw[PresentationTeal!30] (input-\i) -- (hidden-a-\j);
+          }
+        \foreach \j in {1,...,4} {
+            \draw[PresentationPurple!30] (hidden-a-\i) -- (hidden-b-\j);
+          }
+      }
+    \foreach \i in {1,...,4} {
+        \foreach \j in {1,...,4} {
+            \draw[PresentationOrange!36] (hidden-b-\i) -- (output-\j);
+          }
+      }
+    \foreach \i/\signal in {1/\(x\),2/\(y\),3/\(v_x\),4/\(v_y\),
+    5/\(\theta\),6/\(\omega\),7/{Pata izq.},8/{Pata der.}} {
+    \node[neuron, PresentationBlue, fill=PresentationBlue!24] at (input-\i) {};
+    \node[endpoint label, anchor=east] at ([xshift=-2mm]input-\i) {\signal};
+    \node[neuron, PresentationTeal, fill=PresentationTeal!25] at (hidden-a-\i) {};
+    }
+    \foreach \i/\action in {1/{Sin motor},2/{Motor izquierdo},
+    3/{Motor principal},4/{Motor derecho}} {
+    \node[neuron, PresentationPurple, fill=PresentationPurple!23] at (hidden-b-\i) {};
+    \node[neuron, PresentationOrange, fill=PresentationOrange!26] at (output-\i) {};
+    \node[endpoint label, anchor=west] at ([xshift=2mm]output-\i) {\action};
+    }
+    \node[layer label, PresentationBlue] at (0,1.58) {8 entradas};
+    \node[layer label, PresentationTeal] at (3.2,1.58) {8 neuronas \texttt{tanh}};
+    \node[layer label, PresentationPurple] at (6.4,1.58) {4 neuronas \texttt{ReLU}};
+    \node[layer label, PresentationOrange] at (9.6,1.58) {4 salidas lineales};
+  \end{tikzpicture}
+  \par\medskip
+  \textbf{Ejemplo \(8 \to 8 \to 4 \to 4\)} \quad
+  128 parámetros (112 pesos y 16 sesgos).
+  \par\smallskip
+  En cada paso se ejecuta la acción con la salida más alta.
+  \note{Es un ejemplo permitido por la gramática. Cada nodo de una capa
+    densa recibe todas las salidas de la capa anterior y tiene su propio
+    sesgo. El AG ajustaría 64 más 32 más 16 pesos y 8 más 4 más 4 sesgos.}
+\end{frame}
+
+\begin{frame}{Qué partidas usamos para cada decisión}
+  \centering
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabular}{cccc}
+    \textbf{Fitness}                   & \textbf{Selección}                    & \textbf{Validación} & \textbf{Test}  \\
+    \hline
+    {\LARGE\color{PresentationTeal}15} & {\LARGE\color{PresentationPurple}30}  &
+    {\LARGE\color{PresentationBlue}50} & {\LARGE\color{PresentationOrange}100}                                        \\
+    Ajustar pesos                      & Puntuar arquitecturas                 & Elegir la red final & Medir robustez \\
+  \end{tabular}
+  \par\bigskip
+  \small Elegimos la red con mayor retorno medio en validación. Solo esa
+  red se prueba en las 100 semillas de test, con y sin viento.
+  \note{Las 50 partidas de validación final son distintas de las 30 usadas
+    para puntuar arquitecturas. Veinte coinciden con la validación de las
+    pruebas piloto, por lo que la medición independiente del ajuste
+    experimental es el test. Selección, validación y test se miden con
+    la recompensa original. Como referencia, el AG de red fija usa 12
+    partidas de fitness y una capa oculta de 16 neuronas tanh. Se probó
+    con la recompensa original y con la modificada.}
+\end{frame}
+
+\begin{frame}{Primero, el AG de pesos: con 5 partidas fijas se sobreajusta}
+  \small
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.46\textwidth}
+      \centering
+      \includegraphics[width=.88\linewidth]{figures/fase1_sobreajuste.png}\\
+      {\scriptsize Cada punto, un entrenamiento: 6 redes \(\times\) 5 semillas por variante.}
+    \end{column}
+    \begin{column}{.51\textwidth}
+      Sorteamos con GBIM \textbf{6 redes de la gramática}, 2 de cada número de capas.
+
+      \medskip
+      \centering
+      \setlength{\tabcolsep}{3pt}
+      \renewcommand{\arraystretch}{1.2}
+      {\footnotesize
+      \begin{tabular}{@{}lrrr@{}}
+        \textbf{Partidas} & \textbf{Validación} & \textbf{Fit.\,\(-\)\,val.} & \textbf{Episodios} \\
+        \hline
+        5 fijas & \(-26{,}6\) & 114 & \(1{,}01\) M \\
+        5 nuevas por gen. & \(48{,}3\) & 42 & \(1{,}24\) M \\
+        \rowcolor{PresentationTeal!11}
+        \textbf{15 fijas} & \(\mathbf{73{,}9}\) & 41 & \(3{,}23\) M \\
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  {\footnotesize
+  \textbf{Fitness} = retorno medio en las partidas de entrenamiento; cada red entrenada se
+  probó en otras 50 de validación. Con 5 fijas los puntos caen muy por debajo de la diagonal:
+  la red se aprende sus 5 partidas. Usamos \textbf{15 partidas fijas}, la mayor media en
+  validación; frente a 5 nuevas por generación la diferencia no es significativa.\par}
+  \note{45 segundos. Una semilla de partida fija un escenario del simulador.
+    Con semillas fijas, todas las redes juegan los mismos escenarios durante
+    el entrenamiento. Al renovar las cinco, se sortea un lote común para
+    las redes de cada generación. En la gráfica, la diagonal es validación
+    igual a fitness: cuanto más por debajo, más sobreajuste. La columna
+    fitness menos validación es la mediana de los 30 entrenamientos.
+    Los episodios suman 30 entrenamientos por variante (seis arquitecturas
+    por cinco semillas de ejecución). 15 fijas frente a 5 nuevas: +25,6,
+    IC95 de -42,1 a 92,7. También comparamos cuatro cruces (uniforme,
+    aritmético, BLX y MMX) y ninguno superó claramente a MMX, así que lo
+    mantuvimos. Las tablas están en los apartados 3 y 4 del cuaderno.}
+\end{frame}
+
+\begin{frame}{Después, menos exploración en MMX: 3 progenitores}
+  \small
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.63\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/fase1_mmx.png}
+    \end{column}
+    \begin{column}{.34\textwidth}
+      Probamos a reducir la exploración:
+      \begin{itemize}
+        \item 3 progenitores.
+        \item Intervalo de exploración \(\varphi^-\) a la mitad.
+      \end{itemize}
+
+      \medskip
+      \textbf{3 progenitores}: \(\mathbf{142{,}2}\) en validación frente a
+      \(73{,}9\).
+    \end{column}
+  \end{columns}
+
+  \medskip
+  Con 15 partidas fijas, MMX con 5 progenitores mantiene una diversidad alta
+  que no se traduce en mejor validación. Con 3 progenitores la población se
+  concentra antes en la zona buena: 18 de 30 entrenamientos superan los 200 puntos,
+  frente a 10. Es la configuración del AG interno del jerárquico.
+  \note{45 segundos. La diversidad es la distancia media de la población
+    a su centroide, en genes normalizados. Con 5 progenitores crece durante
+    el entrenamiento; con 3, o con el intervalo de exploración a la mitad,
+    baja enseguida y la población explota la zona buena. Diferencia por pares
+    de 3 progenitores frente a 5: +68,3, IC95 de -0,3 a 136,8, así que roza
+    la significación. Fue la primera configuración con la que las redes de
+    tres capas se entrenaban de forma habitual, y eso importa porque la
+    gramática las permite. La mitad de phi menos mejora menos: +20,2.
+    Apartado 5 del cuaderno.}
+\end{frame}
+
+\begin{frame}{Cómo se conectan la PGGG y el AG}
+  \centering
+  \begin{tikzpicture}[
+      stage box/.style={draw, rounded corners=3pt,
+          align=center, font=\small, text width=39mm,
+          minimum height=17mm, inner sep=1.6mm},
+      node distance=3.5mm, >=Stealth]
+    \node[stage box, PresentationBlue, fill=PresentationBlue!11] (architecture)
+    {\textbf{PGGG de arquitecturas}\\[2pt]
+      Propone la arquitectura \(a\)};
+    \node[stage box, PresentationTeal, fill=PresentationTeal!11, right=of architecture] (weights)
+    {\textbf{AG de pesos}\\[2pt]
+      Entrena la red de \(a\)\\
+      y devuelve sus mejores pesos};
+    \node[stage box, PresentationPurple, fill=PresentationPurple!11, right=of weights] (selection)
+    {\textbf{Selección}\\[2pt]
+      Evalúa esa red en otras\\
+      30 partidas y calcula \(S(a)\)};
+    \draw[->, thick, PresentationBlue] (architecture) -- (weights);
+    \draw[->, thick, PresentationTeal] (weights) -- (selection);
+    \draw[->, thick, PresentationPurple] (selection.south) -- ++(0,-3mm)
+    -- node[midway, below, font=\footnotesize] {La puntuación guía la siguiente generación}
+    ([yshift=-3mm]architecture.south) -- (architecture.south);
+  \end{tikzpicture}\par
+  \par\medskip
+  \(\displaystyle
+  S(a) = 0{,}99\,\overline{R}_{\mathrm{sel}}(a)
+  - 0{,}01\,N_{\mathrm{par}}(a)
+  \)\par
+  \par\smallskip
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \(S(a)\)                           & Puntuación que se maximiza para la arquitectura \(a\).   \\
+    \(\overline{R}_{\mathrm{sel}}(a)\) & Retorno medio en las 30 partidas de selección.           \\
+    \(N_{\mathrm{par}}(a)\)            & Número de pesos y sesgos (penalización por complejidad). \\
+  \end{tabular}
+  \par\medskip
+  {\footnotesize Adaptación del tema 4.2: retorno en lugar de error y parámetros en lugar de conexiones. Caché: se reutilizan las evaluaciones de arquitecturas ya entrenadas.}
+  \note{Por cada arquitectura nueva se ejecuta un AG de pesos completo.
+    Una arquitectura que ya se evaluó conserva su evaluación dentro de
+    esa ejecución. La fórmula sigue el criterio del tema 4.2, que combina
+    rendimiento y tamaño. Aquí se maximiza el retorno y se cuentan pesos
+    y sesgos.}
+\end{frame}
+
+\begin{frame}{Configuración y adaptación de los algoritmos evolutivos}
+  \small
+  \centering
+  \renewcommand{\arraystretch}{1.13}
+  \begin{tabular}{@{}lcc@{}}
+                         & \textcolor{PresentationBlue}{\textbf{PGGG (diseño)}} & \textcolor{PresentationTeal}{\textbf{AG (pesos)}} \\
+    \hline
+    Población            & 12                                                   & 20                                                \\
+    Selección / elitismo & Torneo de 2 / 1                                      & Torneo de 3 / 2                                   \\
+    Cruce                & Whigham ($p=0{,}9$)                                  & MMX, 3 padres ($p=0{,}8$)                         \\
+    Mutación             & GBM ($p=0{,}1$)                                      & Gaussiana ($p=0{,}03$ por gen)                    \\
+    Inicialización       & GBIM                                                 & Glorot, sesgos a cero                             \\
+  \end{tabular}
+  \par\smallskip
+  {\footnotesize El AG de pesos usa lo ajustado en la fase anterior: 15 partidas fijas de fitness y MMX con 3 progenitores.}
+  \par\medskip
+  \raggedright
+  \textcolor{PresentationBlue}{\textbf{Adaptaciones de la PGGG}}
+  \begin{itemize}
+    \setlength{\itemsep}{1mm}
+    \item GBIM: profundidad objetivo exacta (4, 5 o 6), para equilibrar el muestreo de redes de 1, 2 y 3 capas.
+    \item Whigham: comprobación del límite de profundidad de los hijos.
+    \item GBM: reintentos para obtener un cambio efectivo en la arquitectura.
+  \end{itemize}
+  \note{Configuración utilizada en las tres ejecuciones del jerárquico.
+    GBIM sortea una profundidad objetivo y repite la derivación hasta alcanzarla;
+    esto evita el sesgo hacia redes poco profundas, pero no garantiza una
+    población exactamente equilibrada. Los operadores de PGGG conservan
+    la validez gramatical y se comprueba la profundidad. En GBM se reintenta
+    el cambio cuando se ha decidido mutar. El AG interno evalúa el retorno
+    medio en 15 partidas fijas sin viento. El AG interno se detiene tras 60 generaciones
+    sin mejorar más de un punto; la PGGG, tras tres generaciones sin mejorar o
+    al llegar a seis.}
+\end{frame}

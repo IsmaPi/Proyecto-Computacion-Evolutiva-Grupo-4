@@ -1,0 +1,27 @@
+\section{Conclusiones}
+
+\begin{frame}{Conclusiones}
+  \begin{enumerate}
+    \setlength{\itemsep}{2mm}
+    \item ¿Qué AG de pesos funciona mejor?\\
+          15 partidas fijas, que evitan el sobreajuste de 5 fijas, y MMX con
+          3 progenitores.
+    \item ¿Compensa buscar la arquitectura?\\
+          No podemos afirmarlo. La mejor red en validación es jerárquica
+          (265,0 frente a 236,5), pero los intervalos se solapan y la búsqueda
+          solo mejoró la población inicial en 1 de 3 ejecuciones.
+    \item ¿Generaliza a partidas nuevas?\\
+          Sin viento sí: 259,3 puntos y 93 de 100 partidas resueltas.
+          Con viento no: 115,8 puntos y 43 de 100.
+  \end{enumerate}
+  \begin{block}{Objetivo cumplido}
+    Arquitectura y pesos obtenidos solo con algoritmos evolutivos.
+  \end{block}
+  {\footnotesize Trabajo futuro: entrenar con viento y comparar con el
+    mismo presupuesto de episodios.}
+  \note{Las tres respuestas cierran las preguntas de la introducción.
+    En la primera, las diferencias entre variantes no son significativas, el
+    intervalo incluye el cero. En la segunda, los intervalos de validación de las
+    mejores candidatas se solapan y la búsqueda solo mejoró la población inicial
+    en 1 de 3 ejecuciones. En la tercera, la red se entrenó sin viento.}
+\end{frame}
