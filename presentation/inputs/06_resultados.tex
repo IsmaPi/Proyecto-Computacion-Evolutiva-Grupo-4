@@ -3,34 +3,49 @@
 \begin{frame}{Qué encontró la búsqueda de arquitecturas}
   \small
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{.54\textwidth}
+    \begin{column}{.55\textwidth}
       \centering
-      \includegraphics[width=\linewidth]{figures/jerarquico_generaciones.png}
+      \includegraphics[width=\linewidth]{figures/jerarquico_arquitecturas.png}
     \end{column}
-    \begin{column}{.43\textwidth}
-      Tres ejecuciones del jerárquico (semillas 0, 1 y 2), con 78, 45 y 45
-      arquitecturas entrenadas.
+    \begin{column}{.42\textwidth}
+      Las 3 ejecuciones entrenaron \textbf{168 arquitecturas} (143 distintas).
+      Cada punto es una.
+
+      \medskip
+      \centering
+      \setlength{\tabcolsep}{4pt}
+      {\footnotesize
+      \begin{tabular}{@{}lrr@{}}
+        & \textbf{Mediana} & \(\boldsymbol{\geq 200}\) \\
+        \hline
+        \textcolor{PresentationBlue}{Solo \texttt{tanh}} & 216 & 37 de 66 \\
+        \textcolor{PresentationOrange}{Con alguna ReLU} & \(-53\) & 18 de 102 \\
+      \end{tabular}}
+
+      \medskip
+      \raggedright
       \begin{itemize}
-        \setlength{\itemsep}{1.5mm}
-        \item Las tres mejores redes son pequeñas (160--336 parámetros) y
-              solo usan \texttt{tanh}.
-        \item Solo la semilla 0 mejoró la población inicial: de
-              \texttt{32tanh-32relu} (262,9) a \texttt{12-12-4 tanh} (274,2)
-              en tres generaciones.
-        \item En las semillas 1 y 2 la mejor red ya estaba en la población
-              inicial de GBIM, y la búsqueda paró tras tres generaciones
-              sin mejorar.
+        \setlength{\itemsep}{1mm}
+        \item Lo que separa a las buenas es la activación, no el tamaño:
+              hay redes de más de 200 puntos de 160 a 1876 parámetros.
+        \item La penalización por tamaño desempata: las tres mejores tienen
+              160--336 parámetros.
+        \item Solo la semilla 0 mejoró su población inicial.
       \end{itemize}
     \end{column}
   \end{columns}
-  \note{60 segundos. El eje vertical es la puntuación S(a) de la mejor
-    arquitectura encontrada hasta esa generación. En la semilla 0 la
-    búsqueda pasó por 32 tanh y 24 tanh antes de llegar a la red de tres
-    capas. Las arquitecturas con ReLU aparecen en la población (entre un
-    30 y un 57 por ciento de las capas entrenadas), pero ninguna llega a
-    ser la mejor. Que dos de tres ejecuciones no mejoren la población
-    inicial indica que GBIM ya muestrea bien un espacio de 1884 redes y
-    que la búsqueda converge pronto.}
+  \note{60 segundos. El eje vertical es el retorno medio en las 30 partidas
+    de selección de cada arquitectura, ya entrenada por el AG interno; el
+    horizontal, su número de pesos y sesgos en escala logarítmica. Hay dos
+    nubes: redes que aprenden a aterrizar, por encima de 200, y redes que
+    el AG no consigue entrenar, alrededor de -100 a 0. Las de solo tanh caen
+    casi siempre arriba y las que llevan alguna ReLU, casi siempre abajo.
+    Por eso las tres mejores son tanh. El tamaño apenas importa para el
+    retorno; con la penalización de 0,01 por parámetro, entre dos redes
+    igual de buenas gana la pequeña. Los círculos marcan la mejor de cada
+    semilla. En las semillas 1 y 2 la mejor ya estaba en la población inicial
+    de GBIM; en la semilla 0 la búsqueda pasó de 32tanh-32relu (262,9) a
+    12-12-4 tanh (274,2) en tres generaciones.}
 \end{frame}
 
 \begin{frame}{La mejor red en validación fue la jerárquica}
