@@ -1,113 +1,5 @@
 \section{Trabajo realizado}
 
-\begin{frame}{Qué partidas usamos para cada decisión}
-  \centering
-  \setlength{\tabcolsep}{6pt}
-  \renewcommand{\arraystretch}{1.55}
-  \begin{tabular}{cccc}
-    \textbf{Fitness}                   & \textbf{Selección}                    & \textbf{Validación} & \textbf{Test}  \\
-    \hline
-    {\LARGE\color{PresentationTeal}15} & {\LARGE\color{PresentationPurple}30}  &
-    {\LARGE\color{PresentationBlue}50} & {\LARGE\color{PresentationOrange}100}                                        \\
-    Ajustar pesos                      & Puntuar arquitecturas                 & Elegir la red final & Medir robustez \\
-  \end{tabular}
-  \par\bigskip
-  \small Elegimos la red con mayor retorno medio en validación. Solo esa
-  red se prueba en las 100 semillas de test, con y sin viento.
-  \note{Las 50 partidas de validación final son distintas de las 30 usadas
-    para puntuar arquitecturas. Veinte coinciden con la validación de las
-    pruebas piloto, por lo que la medición independiente del ajuste
-    experimental es el test. Selección, validación y test se miden con
-    la recompensa original. Como referencia, el AG de red fija usa 12
-    partidas de fitness y una capa oculta de 16 neuronas tanh. Se probó
-    con la recompensa original y con la modificada.}
-\end{frame}
-
-\begin{frame}{Primero, el AG de pesos: con 5 partidas fijas se sobreajusta}
-  \small
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{.5\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{figures/fase1_sobreajuste.png}\\
-      {\scriptsize Cada punto, un entrenamiento: 6 redes de GBIM \(\times\) 5 semillas por variante.}
-    \end{column}
-    \begin{column}{.47\textwidth}
-      \textbf{Fitness de una red} = retorno medio en sus partidas de entrenamiento.
-      Cada red entrenada se probó en otras 50 partidas de validación.
-
-      \medskip
-      \centering
-      \setlength{\tabcolsep}{3pt}
-      \renewcommand{\arraystretch}{1.2}
-      {\footnotesize
-      \begin{tabular}{@{}lrrr@{}}
-        \textbf{Partidas} & \textbf{Validación} & \textbf{Fit.\,\(-\)\,val.} & \textbf{Episodios} \\
-        \hline
-        5 fijas & \(-26{,}6\) & 114 & \(1{,}01\) M \\
-        5 nuevas por gen. & \(48{,}3\) & 42 & \(1{,}24\) M \\
-        \rowcolor{PresentationTeal!11}
-        \textbf{15 fijas} & \(\mathbf{73{,}9}\) & 41 & \(3{,}23\) M \\
-      \end{tabular}}
-
-      \medskip
-      \raggedright
-      Con 5 fijas los puntos caen muy por debajo de la diagonal: la red se aprende
-      sus 5 partidas.
-
-      \smallskip
-      Usamos \textbf{15 partidas fijas}, la mayor media en validación. Frente a
-      5 nuevas por generación la diferencia no es significativa.
-    \end{column}
-  \end{columns}
-  \note{45 segundos. Una semilla de partida fija un escenario del simulador.
-    Con semillas fijas, todas las redes juegan los mismos escenarios durante
-    el entrenamiento. Al renovar las cinco, se sortea un lote común para
-    las redes de cada generación. En la gráfica, la diagonal es validación
-    igual a fitness: cuanto más por debajo, más sobreajuste. La columna
-    fitness menos validación es la mediana de los 30 entrenamientos.
-    Los episodios suman 30 entrenamientos por variante (seis arquitecturas
-    por cinco semillas de ejecución). 15 fijas frente a 5 nuevas: +25,6,
-    IC95 de -42,1 a 92,7. También comparamos cuatro cruces (uniforme,
-    aritmético, BLX y MMX) y ninguno superó claramente a MMX, así que lo
-    mantuvimos. Las tablas están en los apartados 3 y 4 del cuaderno.}
-\end{frame}
-
-\begin{frame}{Después, menos exploración en MMX: 3 progenitores}
-  \small
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{.63\textwidth}
-      \centering
-      \includegraphics[width=\linewidth]{figures/fase1_mmx.png}
-    \end{column}
-    \begin{column}{.34\textwidth}
-      Probamos a reducir la exploración:
-      \begin{itemize}
-        \item 3 progenitores.
-        \item Intervalo de exploración \(\varphi^-\) a la mitad.
-      \end{itemize}
-
-      \medskip
-      \textbf{3 progenitores}: \(\mathbf{142{,}2}\) en validación frente a
-      \(73{,}9\).
-    \end{column}
-  \end{columns}
-
-  \medskip
-  Con 15 partidas fijas, MMX con 5 progenitores mantiene una diversidad alta
-  que no se traduce en mejor validación. Con 3 progenitores la población se
-  concentra antes en la zona buena: 18 de 30 entrenamientos superan los 200 puntos,
-  frente a 10. Es la configuración del AG interno del jerárquico.
-  \note{45 segundos. La diversidad es la distancia media de la población
-    a su centroide, en genes normalizados. Con 5 progenitores crece durante
-    el entrenamiento; con 3, o con el intervalo de exploración a la mitad,
-    baja enseguida y la población explota la zona buena. Diferencia por pares
-    de 3 progenitores frente a 5: +68,3, IC95 de -0,3 a 136,8, así que roza
-    la significación. Fue la primera configuración con la que las redes de
-    tres capas se entrenaban de forma habitual, y eso importa porque la
-    gramática las permite. La mitad de phi menos mejora menos: +20,2.
-    Apartado 5 del cuaderno.}
-\end{frame}
-
 \begin{frame}{Qué redes genera nuestra gramática}
   \centering
   \renewcommand{\arraystretch}{1.25}
@@ -242,6 +134,115 @@
     sesgo. El AG ajustaría 64 más 32 más 16 pesos y 8 más 4 más 4 sesgos.}
 \end{frame}
 
+\begin{frame}{Qué partidas usamos para cada decisión}
+  \centering
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabular}{cccc}
+    \textbf{Fitness}                   & \textbf{Selección}                    & \textbf{Validación} & \textbf{Test}  \\
+    \hline
+    {\LARGE\color{PresentationTeal}15} & {\LARGE\color{PresentationPurple}30}  &
+    {\LARGE\color{PresentationBlue}50} & {\LARGE\color{PresentationOrange}100}                                        \\
+    Ajustar pesos                      & Puntuar arquitecturas                 & Elegir la red final & Medir robustez \\
+  \end{tabular}
+  \par\bigskip
+  \small Elegimos la red con mayor retorno medio en validación. Solo esa
+  red se prueba en las 100 semillas de test, con y sin viento.
+  \note{Las 50 partidas de validación final son distintas de las 30 usadas
+    para puntuar arquitecturas. Veinte coinciden con la validación de las
+    pruebas piloto, por lo que la medición independiente del ajuste
+    experimental es el test. Selección, validación y test se miden con
+    la recompensa original. Como referencia, el AG de red fija usa 12
+    partidas de fitness y una capa oculta de 16 neuronas tanh. Se probó
+    con la recompensa original y con la modificada.}
+\end{frame}
+
+\begin{frame}{Primero, el AG de pesos: con 5 partidas fijas se sobreajusta}
+  \small
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/fase1_sobreajuste.png}\\
+      {\scriptsize Cada punto, un entrenamiento: 6 redes \(\times\) 5 semillas por variante.}
+    \end{column}
+    \begin{column}{.47\textwidth}
+      Para ajustar el AG sorteamos con GBIM \textbf{6 redes de la gramática},
+      2 de cada número de capas. \textbf{Fitness} = retorno medio en las partidas
+      de entrenamiento; cada red entrenada se probó en otras 50 de validación.
+
+      \medskip
+      \centering
+      \setlength{\tabcolsep}{3pt}
+      \renewcommand{\arraystretch}{1.2}
+      {\footnotesize
+      \begin{tabular}{@{}lrrr@{}}
+        \textbf{Partidas} & \textbf{Validación} & \textbf{Fit.\,\(-\)\,val.} & \textbf{Episodios} \\
+        \hline
+        5 fijas & \(-26{,}6\) & 114 & \(1{,}01\) M \\
+        5 nuevas por gen. & \(48{,}3\) & 42 & \(1{,}24\) M \\
+        \rowcolor{PresentationTeal!11}
+        \textbf{15 fijas} & \(\mathbf{73{,}9}\) & 41 & \(3{,}23\) M \\
+      \end{tabular}}
+
+      \medskip
+      \raggedright
+      Con 5 fijas los puntos caen muy por debajo de la diagonal: la red se aprende
+      sus 5 partidas.
+
+      \smallskip
+      Usamos \textbf{15 partidas fijas}, la mayor media en validación. Frente a
+      5 nuevas por generación la diferencia no es significativa.
+    \end{column}
+  \end{columns}
+  \note{45 segundos. Una semilla de partida fija un escenario del simulador.
+    Con semillas fijas, todas las redes juegan los mismos escenarios durante
+    el entrenamiento. Al renovar las cinco, se sortea un lote común para
+    las redes de cada generación. En la gráfica, la diagonal es validación
+    igual a fitness: cuanto más por debajo, más sobreajuste. La columna
+    fitness menos validación es la mediana de los 30 entrenamientos.
+    Los episodios suman 30 entrenamientos por variante (seis arquitecturas
+    por cinco semillas de ejecución). 15 fijas frente a 5 nuevas: +25,6,
+    IC95 de -42,1 a 92,7. También comparamos cuatro cruces (uniforme,
+    aritmético, BLX y MMX) y ninguno superó claramente a MMX, así que lo
+    mantuvimos. Las tablas están en los apartados 3 y 4 del cuaderno.}
+\end{frame}
+
+\begin{frame}{Después, menos exploración en MMX: 3 progenitores}
+  \small
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.63\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/fase1_mmx.png}
+    \end{column}
+    \begin{column}{.34\textwidth}
+      Probamos a reducir la exploración:
+      \begin{itemize}
+        \item 3 progenitores.
+        \item Intervalo de exploración \(\varphi^-\) a la mitad.
+      \end{itemize}
+
+      \medskip
+      \textbf{3 progenitores}: \(\mathbf{142{,}2}\) en validación frente a
+      \(73{,}9\).
+    \end{column}
+  \end{columns}
+
+  \medskip
+  Con 15 partidas fijas, MMX con 5 progenitores mantiene una diversidad alta
+  que no se traduce en mejor validación. Con 3 progenitores la población se
+  concentra antes en la zona buena: 18 de 30 entrenamientos superan los 200 puntos,
+  frente a 10. Es la configuración del AG interno del jerárquico.
+  \note{45 segundos. La diversidad es la distancia media de la población
+    a su centroide, en genes normalizados. Con 5 progenitores crece durante
+    el entrenamiento; con 3, o con el intervalo de exploración a la mitad,
+    baja enseguida y la población explota la zona buena. Diferencia por pares
+    de 3 progenitores frente a 5: +68,3, IC95 de -0,3 a 136,8, así que roza
+    la significación. Fue la primera configuración con la que las redes de
+    tres capas se entrenaban de forma habitual, y eso importa porque la
+    gramática las permite. La mitad de phi menos mejora menos: +20,2.
+    Apartado 5 del cuaderno.}
+\end{frame}
+
 \begin{frame}{Cómo se conectan la PGGG y el AG}
   \centering
   \begin{tikzpicture}[
@@ -300,6 +301,8 @@
     Mutación             & GBM ($p=0{,}1$)                                      & Gaussiana ($p=0{,}03$ por gen)                    \\
     Inicialización       & GBIM                                                 & Glorot, sesgos a cero                             \\
   \end{tabular}
+  \par\smallskip
+  {\footnotesize El AG de pesos usa lo ajustado en la fase anterior: 15 partidas fijas de fitness y MMX con 3 progenitores.}
   \par\medskip
   \raggedright
   \textcolor{PresentationBlue}{\textbf{Adaptaciones de la PGGG}}
