@@ -1,9 +1,3 @@
-% Sección para integrar mediante \input{inputs/04_tecnicas_estado_del_arte}.
-
-% Requiere TikZ (ya empleado en desarrollo) y biblatex.
-% Añadir las entradas de referencias_tecnicas.bib a references.bib
-% o declarar \addbibresource{referencias_tecnicas.bib} en el preámbulo.
-% Los colores siguientes solo se definen si la plantilla aún no los contiene.
 \providecolor{PresentationBlue}{HTML}{294F8C}
 \providecolor{PresentationTeal}{HTML}{087F83}
 
@@ -23,7 +17,7 @@
 
     \medskip
     {\scriptsize Temario de Computación Evolutiva, tema 4.2, diapositiva 6
-        (J. Couchet, D. Manrique y L. Porras, 2007).}
+        \parencite{couchet2007grammar}.}
     \note{Señalar las dos flechas del esquema. El diseño envía la arquitectura
         candidata al módulo de entrenamiento. La evaluación vuelve al diseño
         para guiar la elección de las siguientes arquitecturas. En el proyecto
@@ -137,7 +131,7 @@
     \vspace{-2mm}
     \begin{columns}[T,onlytextwidth]
         \begin{column}{.49\textwidth}
-            \textcolor{PresentationTeal}{\textbf{Operadores de cruce comparados}}
+            \textcolor{PresentationTeal}{\textbf{Operadores de cruce}}
             \smallskip
             \renewcommand{\arraystretch}{1.2}
             {\footnotesize
@@ -147,6 +141,8 @@
                     BLX-$\alpha$                               & Intervalo ampliado.                                     \\
                     \textcolor{PresentationTeal}{\textbf{MMX}} & Intervalo adaptado a la dispersión de los progenitores. \\
                 \end{tabular}}
+            \par\smallskip
+            {\scriptsize Comparamos los cuatro: ninguno superó claramente a MMX.}
         \end{column}
         \begin{column}{.48\textwidth}
             \textcolor{PresentationTeal}{\textbf{Cruce morfológico (MMX)}}
