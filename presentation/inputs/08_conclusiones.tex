@@ -4,10 +4,12 @@
   \begin{enumerate}
     \setlength{\itemsep}{2mm}
     \item ¿Qué AG de pesos funciona mejor?\\
-          15 partidas fijas y cruce morfológico con 3 progenitores.
+          15 partidas fijas, que evitan el sobreajuste de 5 fijas, y MMX con
+          3 progenitores.
     \item ¿Compensa buscar la arquitectura?\\
-          Sí, con matices. Mejor red en validación (265,0 frente a 236,5), pero
-          con 4,0 M de episodios frente a 24\,000.
+          No podemos afirmarlo. La mejor red en validación es jerárquica
+          (265,0 frente a 236,5), pero los intervalos se solapan y la búsqueda
+          solo mejoró la población inicial en 1 de 3 ejecuciones.
     \item ¿Generaliza a partidas nuevas?\\
           Sin viento sí: 259,3 puntos y 93 de 100 partidas resueltas.
           Con viento no: 115,8 puntos y 43 de 100.

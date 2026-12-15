@@ -1,43 +1,36 @@
-\subsection{Resultados}
+\section{Resultados}
 
-\begin{frame}{Cómo elegimos las partidas para el fitness}
+\begin{frame}{Qué encontró la búsqueda de arquitecturas}
   \small
-  \textbf{Fitness de una red} = retorno medio en las partidas de entrenamiento.
-  Los pilotos variaron cuántas partidas usar y cuándo renovar sus semillas.
-
-  \smallskip
-  Cada red entrenada se probó en otras 50 partidas de validación.
-
-  \medskip
-  \centering
-  \renewcommand{\arraystretch}{1.25}
-  \begin{tabular}{@{}lrr@{}}
-    \textbf{Partidas de fitness} &
-      \textbf{Retorno medio en validación} & \textbf{Episodios de entrenamiento} \\
-    \hline
-    5 fijas & \(-26{,}6\) & \(1{,}01\) M \\
-    5 nuevas por generación & \(48{,}3\) & \(1{,}24\) M \\
-    \rowcolor{PresentationTeal!11}
-    \textbf{15 fijas} & \(\mathbf{73{,}9}\) & \(3{,}23\) M \\
-  \end{tabular}
-
-  \bigskip
-  \raggedright
-  El jerárquico usó \textbf{15 partidas fijas}, que dieron la mayor media observada
-  en validación. En otro piloto con esas partidas, MMX obtuvo 142,2 puntos con
-  3 progenitores frente a 73,9 con 5. El intervalo de la diferencia incluye el cero.
-
-  \note{45 segundos. Una semilla de partida fija un escenario del simulador.
-    Con semillas fijas, todas las redes juegan los mismos escenarios durante
-    el entrenamiento. Al renovar las cinco, se sortea un lote común para
-    las redes de cada generación. Explicar que siempre se calcula la media
-    y que la segunda columna mide el retorno en las 50 partidas de validación.
-    Los episodios suman 30 entrenamientos por variante (seis arquitecturas
-    por cinco semillas de ejecución). Se eligieron 15 partidas por su mayor
-    media observada, con mayor coste y una diferencia incierta frente a renovar cinco.
-    En el piloto de MMX se eligieron tres progenitores por su media observada
-    (diferencia +68,3, IC95 de -0,3 a 136,8).
-    Las tablas están en los apartados 3 a 5 del cuaderno.}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.54\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/jerarquico_generaciones.png}
+    \end{column}
+    \begin{column}{.43\textwidth}
+      Tres ejecuciones del jerárquico (semillas 0, 1 y 2), con 78, 45 y 45
+      arquitecturas entrenadas.
+      \begin{itemize}
+        \setlength{\itemsep}{1.5mm}
+        \item Las tres mejores redes son pequeñas (160--336 parámetros) y
+              solo usan \texttt{tanh}.
+        \item Solo la semilla 0 mejoró la población inicial: de
+              \texttt{32tanh-32relu} (262,9) a \texttt{12-12-4 tanh} (274,2)
+              en tres generaciones.
+        \item En las semillas 1 y 2 la mejor red ya estaba en la población
+              inicial de GBIM, y la búsqueda paró tras tres generaciones
+              sin mejorar.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \note{60 segundos. El eje vertical es la puntuación S(a) de la mejor
+    arquitectura encontrada hasta esa generación. En la semilla 0 la
+    búsqueda pasó por 32 tanh y 24 tanh antes de llegar a la red de tres
+    capas. Las arquitecturas con ReLU aparecen en la población (entre un
+    30 y un 57 por ciento de las capas entrenadas), pero ninguna llega a
+    ser la mejor. Que dos de tres ejecuciones no mejoren la población
+    inicial indica que GBIM ya muestrea bien un espacio de 1884 redes y
+    que la búsqueda converge pronto.}
 \end{frame}
 
 \begin{frame}{La mejor red en validación fue la jerárquica}
@@ -47,25 +40,22 @@
 
   \medskip
   \renewcommand{\arraystretch}{1.15}
-  \begin{tabular}{@{}lr@{}}
-    \textbf{Red candidata} & \textbf{Retorno medio} \\
+  \begin{tabular}{@{}llr@{}}
+    \textbf{Red candidata} & \textbf{Cómo se obtuvo} & \textbf{Retorno medio} \\
     \hline
     \rowcolor{PresentationTeal!11}
-    \textbf{Jerárquico, semilla 0 (red elegida)} & \(\mathbf{265{,}0}\) \\
-    Jerárquico, semilla 1 & \(253{,}3\) \\
-    Jerárquico, semilla 2 & \(243{,}3\) \\
-    AG de red fija, recompensa original & \(236{,}5\) \\
-    AG de red fija, recompensa modificada & \(161{,}1\) \\
-    Clonación de comportamiento (referencia) & \(-79{,}2\) \\
+    \textbf{Jerárquico, semilla 0 (red elegida)} & {\footnotesize PGGG + AG con MMX} & \(\mathbf{265{,}0}\) \\
+    Jerárquico, semilla 1 & {\footnotesize PGGG + AG con MMX} & \(253{,}3\) \\
+    Jerárquico, semilla 2 & {\footnotesize PGGG + AG con MMX} & \(243{,}3\) \\
+    AG de red fija, recompensa original & {\footnotesize 16 \texttt{tanh}; rangos + BLX} & \(236{,}5\) \\
+    AG de red fija, recompensa modificada & {\footnotesize ídem; acaba al posarse estable} & \(161{,}1\) \\
+    Clonación de comportamiento (referencia) & {\footnotesize backprop sobre 70 partidas humanas} & \(-79{,}2\) \\
   \end{tabular}
 
   \medskip
   \raggedright
   La red elegida tiene \textbf{336 parámetros} y tres capas ocultas
   \texttt{tanh} de 12, 12 y 4 neuronas.
-
-  \smallskip
-  La búsqueda mejoró la población inicial en \textbf{1 de 3 ejecuciones}.
 
   \smallskip
   {\footnotesize Por semilla se usaron \(2{,}2\)--\(4{,}0\) millones de episodios
@@ -78,7 +68,11 @@
     generación. Aquí comparamos el retorno medio en 50 partidas comunes,
     con la recompensa original, y elegimos la primera fila para el test.
     Las otras tres referencias son la mejor red exportada de cada
-    variante. Los intervalos de validación se solapan para las primeras
+    variante de un enfoque distinto: una red fija de 16 tanh entrenada
+    con un AG de selección por rangos y cruce BLX, con la recompensa
+    original o con una modificada que termina la partida al detectar un
+    aterrizaje estable; y una red entrenada por imitación con backprop,
+    solo como referencia, porque queda fuera del enfoque evolutivo. Los intervalos de validación se solapan para las primeras
     candidatas. La diferencia de presupuesto limita la comparación a
     las redes obtenidas. Las tablas están en los apartados 6 a 8 del cuaderno
     y los retornos por candidata en \texttt{models/final\_evaluation.json}.}
